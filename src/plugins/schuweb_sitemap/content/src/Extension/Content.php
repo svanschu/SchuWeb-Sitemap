@@ -110,9 +110,8 @@ class Content extends CMSPlugin implements SubscriberInterface
                 if ($row != null) {
                     $menu_item->modified = $row->modified;
 
-                    $text = $row->introtext . $row->fulltext;
-
                     if ($add_pagebreaks) {
+                        $text = $row->introtext . $row->fulltext;
                         $menu_item->subnodes   = self::getPagebreaks($text, $menu_item->link);
                         $menu_item->expandible = (count($menu_item->subnodes) > 0); // This article has children
                     }
@@ -269,36 +268,42 @@ class Content extends CMSPlugin implements SubscriberInterface
                 }
                 break;
             case 'article':
+                $query = $db->getQuery(true)
+                    ->select($db->quoteName(['a.introtext', 'a.fulltext', 'a.alias', 'a.catid', 'a.images', 'a.created', 'a.language']))
+                    ->select($db->quoteName(['a.state', 'a.access', 'a.publish_up', 'a.publish_down']))
+                    ->select($db->quoteName(['c.published', 'c.access'], ['cat_published', 'cat_access']))
+                    ->from($db->quoteName('#__content', 'a'))
+                    ->join('LEFT', $db->quoteName('#__categories', 'c') . ' ON ' . $db->quoteName('c.id') . ' = ' . $db->quoteName('a.catid'))
+                    ->where($db->quoteName('a.id') . ' = ' . (int) $id);
+                $db->setQuery($query);
+
+                $row = $db->loadObject();
+
+                if ($sitemap->isXmlsitemap() && !$this->isArticleVisible($row, $groups)) {
+                    // The menu item leads to an error page, but its child menu items are still valid
+                    $parent->browserNav = 3;
+                    break;
+                }
+
+                if (!$row) {
+                    break;
+                }
+
+                $parent->slug = $row->alias ? ($id . ':' . $row->alias) : $id;
+                $parent->link = RouteHelper::getArticleRoute($parent->slug, $row->catid, $row->language);
+
+                $text = $row->introtext . $row->fulltext;
+                if ($sitemap->isImagesitemap()) {
+                    $parent->images = $this->getImages($text, $row->images, $parent->secure);
+                }
+
+                if ($sitemap->isNewssitemap())
+                    $parent->modified = $row->created;
+
                 // if it's an article menu item, we have to check if we have to expand the
                 // article's page breaks
                 if ($this->params->get('add_pagebreaks')) {
-                    $query = $db->getQuery(true);
-
-                    $query->select($db->quoteName('introtext'))
-                        ->select($db->quoteName('fulltext'))
-                        ->select($db->quoteName('alias'))
-                        ->select($db->quoteName('catid'))
-                        ->select($db->qn('images'))
-                        ->select($db->qn('created'))
-                        ->select($db->qn('language'))
-                        ->from($db->quoteName('#__content'))
-                        ->where($db->quoteName('id') . '=' . intval($id));
-                    $db->setQuery($query);
-
-                    $row = $db->loadObject();
-
-                    $parent->slug = $row->alias ? ($id . ':' . $row->alias) : $id;
-                    $parent->link = RouteHelper::getArticleRoute($parent->slug, $row->catid, $row->language);
-
-                    $text = $row->introtext . $row->fulltext;
-                    if ($sitemap->isImagesitemap()) {
-                        $parent->images = $this->getImages($text, $row->images, $parent->secure);
-                    }
-
-                    if ($sitemap->isNewssitemap())
-                        $parent->modified = $row->created;
-
-                    $subnodes = $this->getPagebreaks($row->introtext . $row->fulltext, $parent->link);
+                    $subnodes = $this->getPagebreaks($text, $parent->link);
                     $this->printNodes($sitemap, $parent, $subnodes);
                 }
 
@@ -568,6 +573,40 @@ class Content extends CMSPlugin implements SubscriberInterface
                     $this->printNodes($sitemap, $parent->subnodes->$id, $subnodes);
                 }
             }
+        }
+
+        return true;
+    }
+
+    /**
+     * Check if an article can be shown to a visitor with the given view levels
+     *
+     * @param   ?object  $row     Article with state, access, publish dates and its category's published and access
+     * @param   array    $groups  View levels
+     *
+     * @return  bool
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function isArticleVisible(?object $row, array $groups): bool
+    {
+        // Published and archived articles can be shown
+        if (!$row || !in_array((int) $row->state, [1, 2], true) || (int) $row->cat_published < 1) {
+            return false;
+        }
+
+        if (!in_array((int) $row->access, $groups) || !in_array((int) $row->cat_access, $groups)) {
+            return false;
+        }
+
+        $now = Factory::getDate()->toUnix();
+
+        if (!empty($row->publish_up) && Factory::getDate($row->publish_up)->toUnix() > $now) {
+            return false;
+        }
+
+        if (!empty($row->publish_down) && Factory::getDate($row->publish_down)->toUnix() < $now) {
+            return false;
         }
 
         return true;
