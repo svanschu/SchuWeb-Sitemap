@@ -117,12 +117,18 @@ class SitemapTable extends Table
             $array['attribs'] = $registry->toString();
         }
 
-        if (isset($array['selections']) && is_array($array['selections']) && $array['selections'][0] != null) {
+        // Old format: a list of menutypes with the priority and changefreq in separate lists.
+        // The edit form sends the selections keyed by menutype, those are JSON encoded by the table.
+        if (
+            isset($array['selections'][0])
+            && is_array($array['selections'])
+            && is_string($array['selections'][0])
+        ) {
             $selections = array();
             foreach ($array['selections'] as $i => $menu) {
                 $selections[$menu] = array(
-                    'priority'   => $array['selections_priority'][$i],
-                    'changefreq' => $array['selections_changefreq'][$i],
+                    'priority'   => $array['selections_priority'][$i] ?? '0.5',
+                    'changefreq' => $array['selections_changefreq'][$i] ?? 'weekly',
                 );
             }
 
