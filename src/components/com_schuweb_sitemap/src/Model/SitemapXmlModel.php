@@ -255,9 +255,9 @@ class SitemapXmlModel extends BaseDatabaseModel
             && !($site_sitemap_model->isImagesitemap() && empty($node->images))
         ) {
 
-            // Aliases point to another menu item, so they must not block the URL of the real item
-            if (empty($node->alias))
-                $this->_links[$node->htmllink] = 1;
+            // Aliases are recorded as well: they have the same URL as the menu item they point to,
+            // which must not be written a second time. Child nodes are printed independently.
+            $this->_links[$node->htmllink] = 1;
 
             if (!isset($node->priority))
                 $node->priority = "0.5";
