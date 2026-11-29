@@ -2,7 +2,9 @@ name: QA
 
 on:
   push:
-    branches: [next, main]
+    branches: ['**']
+    tags-ignore: ['**']
+  # PRs from forks; branches of this repo are already covered by push
   pull_request:
   workflow_dispatch:
 
