@@ -276,7 +276,7 @@ class SitemapXmlModel extends BaseDatabaseModel
                 xmlwriter_start_element($this->xw, 'news:news');
                 xmlwriter_start_element($this->xw, 'news:publication');
                 xmlwriter_start_element($this->xw, 'news:name');
-                xmlwriter_text($this->xw, $news_publication_name);
+                xmlwriter_text($this->xw, $this->xmlText($news_publication_name));
                 xmlwriter_end_element($this->xw);
                 xmlwriter_start_element($this->xw, 'news:language');
                 //ToDo support multi lang
@@ -289,7 +289,7 @@ class SitemapXmlModel extends BaseDatabaseModel
                 xmlwriter_text($this->xw, (new Date($node->modified))->toISO8601(true));
                 xmlwriter_end_element($this->xw);
                 xmlwriter_start_element($this->xw, 'news:title');
-                xmlwriter_text($this->xw, $node->name);
+                xmlwriter_text($this->xw, $this->xmlText($node->name));
                 xmlwriter_end_element($this->xw);
                 xmlwriter_end_element($this->xw);
             }
@@ -298,7 +298,7 @@ class SitemapXmlModel extends BaseDatabaseModel
                 foreach ($node->images as $image) {
                     xmlwriter_start_element($this->xw, 'image:image');
                     xmlwriter_start_element($this->xw, 'image:loc');
-                    xmlwriter_text($this->xw, $image->src);
+                    xmlwriter_text($this->xw, $this->xmlText($image->src));
                     xmlwriter_end_element($this->xw);
                     xmlwriter_end_element($this->xw);
                 }
@@ -358,5 +358,23 @@ class SitemapXmlModel extends BaseDatabaseModel
                 $this->printNode($subnode, $site_sitemap_model);
             }
         }
+    }
+
+    /**
+     * Remove characters that are not allowed in XML 1.0, e.g. the vertical tab Word inserts for a
+     * soft line break. XMLWriter escapes & and <, but writes these characters as they are, which
+     * makes the whole file invalid.
+     *
+     * @param   ?string  $text  Text of an XML element
+     *
+     * @return  string
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function xmlText(?string $text): string
+    {
+        $text = mb_scrub((string) $text, 'UTF-8');
+
+        return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $text) ?? '';
     }
 }
