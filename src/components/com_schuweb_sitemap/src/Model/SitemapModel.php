@@ -322,7 +322,10 @@ class SitemapModel extends ItemModel
                     $node->browserNav = 3;
                     break;
                 case 'url':
-                    if ((strpos($item->link, 'index.php?') === 0) && (strpos($item->link, 'Itemid=') === false)) {
+                    if ($this->xmlsitemap && $this->isFeedLink((string) $item->link)) {
+                        // Feeds are no HTML pages and don't belong into a XML sitemap
+                        $excludeExternal = true;
+                    } else if ((strpos($item->link, 'index.php?') === 0) && (strpos($item->link, 'Itemid=') === false)) {
                         // If this is an internal Joomla link, ensure the Itemid is set.
                         $node->htmllink = "{$node->htmllink}&Itemid={$node->id}";
                     } else if (strpos($item->link, '#') === 0) {
@@ -438,6 +441,28 @@ class SitemapModel extends ItemModel
         }
 
         return $uri->toString();
+    }
+
+    /**
+     * Check if the link of a URL menu item points to a feed (format=feed)
+     *
+     * @param   string  $link  The link of the menu item
+     *
+     * @return  bool
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function isFeedLink(string $link): bool
+    {
+        $query = parse_url(html_entity_decode($link, ENT_QUOTES | ENT_HTML5, 'UTF-8'), PHP_URL_QUERY);
+
+        if (!\is_string($query) || $query === '') {
+            return false;
+        }
+
+        parse_str($query, $vars);
+
+        return isset($vars['format']) && \is_string($vars['format']) && strtolower($vars['format']) === 'feed';
     }
 
     private function proceed($node)
