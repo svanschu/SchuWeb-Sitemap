@@ -327,8 +327,15 @@ class SitemapModel extends ItemModel
                         $node->htmllink = "{$node->htmllink}&Itemid={$node->id}";
                     } else if (strpos($item->link, '#') === 0) {
                         $node->htmllink = "index.php?{$node->htmllink}";
-                    } else {
-                        $excludeExternal = $this->xmlsitemap;
+                    } else if ($this->xmlsitemap) {
+                        // Relative and own domain links are pages of this site, foreign domains are left out
+                        $localUrl = $this->getLocalAbsoluteUrl((string) $item->link);
+
+                        if ($localUrl === null) {
+                            $excludeExternal = true;
+                        } else {
+                            $node->htmllink = $localUrl;
+                        }
                     }
                     break;
                 case 'alias':
@@ -393,6 +400,44 @@ class SitemapModel extends ItemModel
                 $this->getSubNodes($pathref->subnodes->$id, $node, $item->items);
             }
         }
+    }
+
+    /**
+     * Turn the link of a URL menu item into an absolute URL, if it points to this site.
+     *
+     * @param   string  $link  The link of the menu item
+     *
+     * @return  ?string  The absolute URL, or null if the link points to another site or is no web link
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function getLocalAbsoluteUrl(string $link): ?string
+    {
+        $link = trim($link);
+
+        if ($link === '') {
+            return null;
+        }
+
+        $root = Uri::getInstance(Uri::root());
+
+        // Relative to the server root, e.g. /questions/the-science.html
+        if ($link[0] === '/' && !str_starts_with($link, '//')) {
+            return $root->toString(['scheme', 'host', 'port']) . $link;
+        }
+
+        // Absolute or protocol relative URL: only keep it if it points to this host
+        $uri    = new Uri(str_starts_with($link, '//') ? $root->getScheme() . ':' . $link : $link);
+        $scheme = strtolower((string) $uri->getScheme());
+
+        if (
+            !\in_array($scheme, ['http', 'https'], true)
+            || strcasecmp((string) $uri->getHost(), (string) $root->getHost()) !== 0
+        ) {
+            return null;
+        }
+
+        return $uri->toString();
     }
 
     private function proceed($node)
