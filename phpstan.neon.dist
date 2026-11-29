@@ -1,0 +1,45 @@
+# PHPStan for SchuWeb Sitemap - shared settings.
+# Do not run this file directly: use dev/qa.sh phpstan, which picks
+# dev/qa/phpstan-j<major>.neon (this file + the baseline for that Joomla version)
+# and sets JOOMLA_PATH to a Joomla tree of that version.
+includes:
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: 3
+    phpVersion:
+        min: 80100
+        max: 80599
+    paths:
+        - src
+    excludePaths:
+        # layouts: variables come from the view ($this, $item, ...)
+        - src/*/tmpl/*
+        - src/administrator/components/com_schuweb_sitemap/tmpl/*
+        - src/components/com_schuweb_sitemap/tmpl/*
+    bootstrapFiles:
+        - dev/qa/phpstan-bootstrap.php
+    # Joomla is only parsed, never executed (loading the J4 autoloader kills PHPStan)
+    scanDirectories:
+        - %env.JOOMLA_PATH%/libraries/src
+        - %env.JOOMLA_PATH%/libraries/vendor/joomla
+        - %env.JOOMLA_PATH%/libraries/vendor/psr
+        - %env.JOOMLA_PATH%/administrator/components/com_content/src
+        - %env.JOOMLA_PATH%/components/com_content/src
+        - %env.JOOMLA_PATH%/administrator/components/com_newsfeeds/src
+        - %env.JOOMLA_PATH%/components/com_newsfeeds/src
+        - %env.JOOMLA_PATH%/administrator/components/com_scheduler/src
+        - %env.JOOMLA_PATH%/administrator/components/com_menus/src
+    tmpDir: %env.PHPSTAN_TMP%
+    # one baseline per Joomla version; an entry may not apply to the other one
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # Joomla returns interfaces (Factory::getApplication(), getModel(), bootComponent(), ...)
+        # while the code relies on the concrete class. Not a bug.
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method Joomla\\(CMS\\(Application\\CMSApplicationInterface|MVC\\Model\\(ModelInterface|BaseDatabaseModel)|MVC\\View\\ViewInterface|Extension\\ComponentInterface|Document\\Document)|Input\\Input)::#'
+        # InstallerAdapter exposes its protected properties through __get()
+        -
+            identifier: property.protected
+            message: '#InstallerAdapter::\$#'

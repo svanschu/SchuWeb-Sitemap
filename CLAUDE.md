@@ -18,7 +18,8 @@ src/
 builder.xml      Phing build (creates package zip)
 update.xml       Joomla update server feed (one <update> per Joomla major: 6, 5, 4)
 changelog.xml    Joomla changelog feed (<fix>/<addition>/<change>/<remove>/<note>)
-dev/             container dev setup script
+dev/             container dev setup script, build.sh, qa.sh (static checks)
+.github/workflows/qa.yml   GitHub Actions: runs dev/qa.sh on push/PR
 ```
 
 Namespaces: component `SchuWeb\Component\Sitemap\{Site,Administrator}`, plugins `SchuWeb\Plugin\SchuWeb_Sitemap\<Name>`.
@@ -128,7 +129,16 @@ With the DB port published, Claude can still query it from the host: `mariadb -h
 
 ## Verifying changes
 
-There are no automated tests. At minimum:
-- `php -l` on changed files.
+Static checks: `dev/qa.sh` (podman, no running dev stack needed). Same checks run in GitHub Actions
+(`.github/workflows/qa.yml`, native mode `QA_NATIVE=1`):
+- `dev/qa.sh lint` – `php -l` with PHP 8.1 … 8.5
+- `dev/qa.sh compat` – PHPCompatibility (`phpcs.xml.dist`, testVersion 8.1-)
+- `dev/qa.sh phpstan [5|6]` – PHPStan level 3 + deprecation rules against a pristine Joomla 5 / 6 release
+  (downloaded to `~/.cache/schuweb-qa`). J4 is not analysed: support ends with the next major.
+- Existing findings live in `dev/qa/phpstan-baseline-j{5,6}.neon`. New code must not add entries.
+  After fixing a baseline entry run `dev/qa.sh baseline` and commit the smaller baseline.
+- Config: `phpstan.neon.dist` (shared) + `dev/qa/phpstan-j{5,6}.neon`; tools pinned in `composer.lock`.
+
+There are no runtime tests yet (planned: fixture-based XML sitemap integration test). At minimum also:
 - If containers run: load the HTML sitemap and regenerate the XML on J4, J5 and J6. Check that the XML is well-formed
   (`xmllint --noout`) and that the Joomla logs have no new warnings or deprecations.

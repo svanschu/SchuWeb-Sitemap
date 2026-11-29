@@ -1,0 +1,13 @@
+# QA image for SchuWeb extensions: PHP CLI + Composer.
+# Built and used by dev/qa.sh - no need to build it by hand.
+ARG PHP_VERSION=8.4
+FROM docker.io/library/php:${PHP_VERSION}-cli
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=docker.io/library/composer:2 /usr/bin/composer /usr/local/bin/composer
+
+ENV COMPOSER_HOME=/tmp/composer TZ=Europe/Berlin

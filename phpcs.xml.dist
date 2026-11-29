@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<ruleset name="SchuWeb Sitemap">
+    <description>PHP version compatibility (PHP 8.1 and newer). Run via dev/qa.sh compat.</description>
+    <file>src</file>
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <config name="testVersion" value="8.1-"/>
+    <rule ref="PHPCompatibility"/>
+</ruleset>

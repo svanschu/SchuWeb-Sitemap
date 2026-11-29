@@ -1,0 +1,3 @@
+includes:
+    - ../../phpstan.neon.dist
+    - phpstan-baseline-j6.neon

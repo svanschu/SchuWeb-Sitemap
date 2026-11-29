@@ -1,0 +1,354 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '''
+				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel\:
+				3\.1\.4 will be removed in 7\.0
+				             Will be removed without replacement
+				             Catch thrown Exceptions instead of getError$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Controller/SitemapsController.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Controller/SitemapsController.php
+
+		-
+			message: '''
+				#^Call to deprecated method getError\(\) of class Joomla\\CMS\\Table\\Table\:
+				3\.1\.4 will be removed in 7\.0
+				             Will be removed without replacement
+				             Catch thrown Exceptions instead of getError$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '''
+				#^Call to deprecated method getProperties\(\) of class Joomla\\CMS\\Table\\Table\:
+				4\.3\.0 will be removed in 7\.0
+				            Create a proper getter function for the property$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(array    The form data\.\)\: Unexpected token "The", expected variable at offset 74 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(integer    The id of the primary key\.\)\: Unexpected token "The", expected variable at offset 74 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^Variable \$form in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^Method SchuWeb\\Component\\Sitemap\\Administrator\\Model\\SitemapsModel\:\:getListQuery\(\) has invalid return type JDatabaseQuery\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapsModel.php
+
+		-
+			message: '#^Method SchuWeb\\Component\\Sitemap\\Administrator\\Model\\SitemapsModel\:\:getListQuery\(\) should return JDatabaseQuery but returns Joomla\\Database\\DatabaseQuery\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapsModel.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(array    An optional associative array of configuration settings\.\)\: Unexpected token "An", expected variable at offset 56 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapsModel.php
+
+		-
+			message: '''
+				#^Access to deprecated property \$_db of class Joomla\\CMS\\Table\\Table\:
+				5\.4\.0 will be removed in 7\.0
+				             Use setDatabase\(\) and getDatabase\(\) instead
+				             Example\: \$this\-\>setDatabase\(\$db\);$#
+			'''
+			identifier: property.deprecated
+			count: 5
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '#^Method SchuWeb\\Component\\Sitemap\\Administrator\\Table\\SitemapTable\:\:bind\(\) should return string\|null but returns bool\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(array hash named \$array\)\: Unexpected token "hash", expected variable at offset 97 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(boolean True to update fields even if they are null\.\)\: Unexpected token "True", expected variable at offset 104 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(integer The publishing state\. eg\. \[0 \= unpublished, 1 \= published\]\)\: Unexpected token "The", expected variable at offset 293 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(integer The user id of the user performing the operation\.\)\: Unexpected token "The", expected variable at offset 380 on line 8$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '''
+				#^PHPDoc tag @param has invalid value \(mixed   An optional array of primary key values to update\.  If not
+				                     set the instance property value is used\.\)\: Unexpected token "An", expected variable at offset 137 on line 5$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '#^Return type \(string\|null\) of method SchuWeb\\Component\\Sitemap\\Administrator\\Table\\SitemapTable\:\:bind\(\) should be compatible with return type \(bool\) of method Joomla\\CMS\\Table\\Table\:\:bind\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '#^Return type \(string\|null\) of method SchuWeb\\Component\\Sitemap\\Administrator\\Table\\SitemapTable\:\:bind\(\) should be compatible with return type \(bool\) of method Joomla\\CMS\\Table\\TableInterface\:\:bind\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/Table/SitemapTable.php
+
+		-
+			message: '''
+				#^Call to deprecated method get\(\) of class Joomla\\CMS\\MVC\\View\\AbstractView\:
+				5\.3\.0 will be removed in 7\.0\.
+				             Retrieve the model with \$model \= \$this\-\>getModel\(\); and call the methods
+				             to the model directly, e\.g\. \$model\-\>getItems\(\) instead of \$this\-\>get\('Items'\)\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/View/Sitemap/HtmlView.php
+
+		-
+			message: '#^Property SchuWeb\\Component\\Sitemap\\Administrator\\View\\Sitemap\\HtmlView\:\:\$form has unknown class JForm as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/View/Sitemap/HtmlView.php
+
+		-
+			message: '#^Access to an undefined property SchuWeb\\Component\\Sitemap\\Administrator\\View\\Sitemaps\\HtmlView\:\:\$filterForm\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/View/Sitemaps/HtmlView.php
+
+		-
+			message: '''
+				#^Call to deprecated method get\(\) of class Joomla\\CMS\\MVC\\View\\AbstractView\:
+				5\.3\.0 will be removed in 7\.0\.
+				             Retrieve the model with \$model \= \$this\-\>getModel\(\); and call the methods
+				             to the model directly, e\.g\. \$model\-\>getItems\(\) instead of \$this\-\>get\('Items'\)\.$#
+			'''
+			identifier: method.deprecated
+			count: 8
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/View/Sitemaps/HtmlView.php
+
+		-
+			message: '''
+				#^Call to deprecated method getInstance\(\) of class Joomla\\CMS\\Toolbar\\Toolbar\:
+				4\.0 will be removed in 7\.0
+				             Use the ToolbarFactoryInterface instead
+				             Example\:
+				             Factory\:\:getContainer\(\)\-\>get\(ToolbarFactoryInterface\:\:class\)\-\>createToolbar\(\$name\)$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: ../../src/administrator/components/com_schuweb_sitemap/src/View/Sitemaps/HtmlView.php
+
+		-
+			message: '''
+				#^Call to deprecated method get\(\) of class Joomla\\CMS\\User\\User\:
+				4\.3\.0 will be removed in 7\.0
+				            Create a proper getter function for the property$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/Controller/DisplayController.php
+
+		-
+			message: '#^Access to an undefined property SchuWeb\\Component\\Sitemap\\Site\\Model\\SitemapModel\:\:\$_db\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^Access to an undefined property SchuWeb\\Component\\Sitemap\\Site\\Model\\SitemapModel\:\:\$canEdit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(int        Optional primary key of the sitemap to increment\.\)\: Unexpected token "Optional", expected variable at offset 89 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(integer    The id of the article\.\)\: Unexpected token "The", expected variable at offset 74 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^Variable \$option in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^Variable \$view in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapModel.php
+
+		-
+			message: '#^Variable \$minifiedXml in PHPDoc tag @var does not match assigned variable \$xml\.$#'
+			identifier: varTag.differentVariable
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapXmlModel.php
+
+		-
+			message: '#^Constructor of class SchuWeb\\Component\\Sitemap\\Site\\Service\\Router has an unused parameter \$categoryFactory\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/Service/Router.php
+
+		-
+			message: '''
+				#^Access to deprecated property \$document of class Joomla\\CMS\\MVC\\View\\AbstractView\:
+				4\.4\.0 will be made private in 7\.0
+				            Use \$this\-\>getDocument\(\) instead$#
+			'''
+			identifier: property.deprecated
+			count: 4
+			path: ../../src/components/com_schuweb_sitemap/src/View/Sitemap/HtmlView.php
+
+		-
+			message: '''
+				#^Call to deprecated method get\(\) of class Joomla\\CMS\\MVC\\View\\AbstractView\:
+				5\.3\.0 will be removed in 7\.0\.
+				             Retrieve the model with \$model \= \$this\-\>getModel\(\); and call the methods
+				             to the model directly, e\.g\. \$model\-\>getItems\(\) instead of \$this\-\>get\('Items'\)\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: ../../src/components/com_schuweb_sitemap/src/View/Sitemap/HtmlView.php
+
+		-
+			message: '''
+				#^Call to deprecated method get\(\) of class Joomla\\CMS\\User\\User\:
+				4\.3\.0 will be removed in 7\.0
+				            Create a proper getter function for the property$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: ../../src/components/com_schuweb_sitemap/src/View/Sitemap/HtmlView.php
+
+		-
+			message: '#^Return type \(void\) of method com_schuweb_sitemapInstallerScript\:\:preflight\(\) should be compatible with return type \(bool\) of method Joomla\\CMS\\Installer\\InstallerScript\:\:preflight\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: ../../src/extension.script.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDispatcher\(\) of class Joomla\\CMS\\Plugin\\CMSPlugin\:
+				5\.2 will be removed in 7\.0
+				             Plugin should implement DispatcherAwareInterface on its own, when it is needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: ../../src/plugins/schuweb_sitemap/content/src/Extension/Content.php
+
+		-
+			message: '#^Method SchuWeb\\Plugin\\SchuWeb_Sitemap\\Content\\Extension\\Content\:\:onGetTree\(\) with return type void returns mixed but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: ../../src/plugins/schuweb_sitemap/content/src/Extension/Content.php
+
+		-
+			message: '#^Method SchuWeb\\Plugin\\SchuWeb_Sitemap\\Content\\Extension\\Content\:\:onGetTree\(\) with return type void returns null but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: ../../src/plugins/schuweb_sitemap/content/src/Extension/Content.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(MenuItemPrepareEvent  Event object\)\: Unexpected token "Event", expected variable at offset 168 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/plugins/schuweb_sitemap/content/src/Extension/Content.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(TreePrepareEvent  Event object\)\: Unexpected token "Event", expected variable at offset 84 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/plugins/schuweb_sitemap/content/src/Extension/Content.php
+
+		-
+			message: '#^Variable \$urlBase in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 1
+			path: ../../src/plugins/schuweb_sitemap/content/src/Extension/Content.php
+
+		-
+			message: '#^Method SchuWeb\\Plugin\\SchuWeb_Sitemap\\Newsfeeds\\Extension\\Newsfeeds\:\:onGetTree\(\) with return type void returns null but should not return anything\.$#'
+			identifier: return.void
+			count: 2
+			path: ../../src/plugins/schuweb_sitemap/newsfeeds/src/Extension/Newsfeeds.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(MenuItemPrepareEvent  Event object\)\: Unexpected token "Event", expected variable at offset 227 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/plugins/schuweb_sitemap/newsfeeds/src/Extension/Newsfeeds.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(TreePrepareEvent  Event object\)\: Unexpected token "Event", expected variable at offset 84 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../src/plugins/schuweb_sitemap/newsfeeds/src/Extension/Newsfeeds.php
+
+		-
+			message: '#^Access to an undefined property Joomla\\CMS\\Installer\\InstallerAdapter\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../src/plugins/task/schuwebsitemap/script.php
+
+		-
+			message: '#^Variable \$files in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../src/plugins/task/schuwebsitemap/script.php
+
+		-
+			message: '#^PHPDoc tag @var for constant SchuWeb\\Plugin\\Task\\SchuWebSitemap\\Extension\\SchuWebSitemap\:\:TASKS_MAP with type array\<string\> is incompatible with value array\{''schuweb\.sitemap\.update''\: array\{langConstPrefix\: ''PLG_TASK…'', method\: ''updateXml'', form\: ''sitemapupdate''\}\}\.$#'
+			identifier: classConstant.phpDocType
+			count: 1
+			path: ../../src/plugins/task/schuwebsitemap/src/Extension/SchuWebSitemap.php
