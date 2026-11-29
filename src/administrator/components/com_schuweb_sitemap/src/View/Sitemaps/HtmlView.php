@@ -30,6 +30,14 @@ class HtmlView extends BaseHtmlView
     protected $pagination;
 
     /**
+     * Form with the list filters. Public, because the searchtools layout reads it.
+     *
+     * @var    \Joomla\CMS\Form\Form|null
+     * @since  __BUMP_VERSION__
+     */
+    public $filterForm;
+
+    /**
      * nested array with links to the sitemap xml
      * 
      * @var array 

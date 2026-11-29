@@ -154,12 +154,6 @@ parameters:
 			path: ../../src/administrator/components/com_schuweb_sitemap/src/View/Sitemap/HtmlView.php
 
 		-
-			message: '#^Access to an undefined property SchuWeb\\Component\\Sitemap\\Administrator\\View\\Sitemaps\\HtmlView\:\:\$filterForm\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../src/administrator/components/com_schuweb_sitemap/src/View/Sitemaps/HtmlView.php
-
-		-
 			message: '''
 				#^Call to deprecated method get\(\) of class Joomla\\CMS\\MVC\\View\\AbstractView\:
 				5\.3\.0 will be removed in 7\.0\.
@@ -196,12 +190,6 @@ parameters:
 			message: '#^Access to an undefined property SchuWeb\\Component\\Sitemap\\Site\\Model\\SitemapModel\:\:\$_db\.$#'
 			identifier: property.notFound
 			count: 2
-			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapModel.php
-
-		-
-			message: '#^Access to an undefined property SchuWeb\\Component\\Sitemap\\Site\\Model\\SitemapModel\:\:\$canEdit\.$#'
-			identifier: property.notFound
-			count: 1
 			path: ../../src/components/com_schuweb_sitemap/src/Model/SitemapModel.php
 
 		-

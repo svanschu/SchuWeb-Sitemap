@@ -467,7 +467,7 @@ class SitemapModel extends ItemModel
 
     private function proceed($node)
     {
-        if ($this->isExcluded($node->id, $node->uid) && !$this->canEdit) {
+        if ($this->isExcluded($node->id, $node->uid)) {
             return false;
         }
 
