@@ -68,6 +68,10 @@ Namespaces: component `SchuWeb\Component\Sitemap\{Site,Administrator}`, plugins 
   - when unsure, check the deprecation notes in the J6 core source (see below)
 - Make nullable parameters explicit (`?Type $x = null`); implicit nullable is deprecated since PHP 8.4.
 - Avoid dynamic properties on classes (deprecated in 8.2) – `\stdClass` nodes are fine.
+- Installed sites get every release as an update. If a change touches stored data (DB schema, params/`selections`
+  JSON formats, option names, file names/locations), the migration goes into the same commit:
+  `sql/updates/mysql/X.Y.Z.sql`, conversion in the install script, removal of obsolete files, or code that still
+  reads the old format.
 - Joomla core source for checking what an API looks like in each version:
   `~/container/sitemap-dev/{j4,j5,j6}/html/libraries/src/`.
 - Code style: PSR-12, 4 spaces. Every PHP file starts with the docblock header
