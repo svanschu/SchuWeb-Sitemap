@@ -1,0 +1,4 @@
+{BASE}/index.php/sw-article-public
+    image: {BASE}/images/joomla_black.png
+{BASE}/index.php/sw-heading/sw-child-article
+    image: {BASE}/images/powered_by.png

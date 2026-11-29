@@ -18,7 +18,8 @@ src/
 builder.xml      Phing build (creates package zip)
 update.xml       Joomla update server feed (one <update> per Joomla major: 6, 5, 4)
 changelog.xml    Joomla changelog feed (<fix>/<addition>/<change>/<remove>/<note>)
-dev/             container dev setup script, build.sh, qa.sh (static checks)
+dev/             container dev setup script, build.sh, qa.sh (static checks), test.sh (integration test)
+tests/integration/   fixture.sql, cleanup.sql, normalize.php, expected/ (integration test data)
 .github/workflows/qa.yml   GitHub Actions: runs dev/qa.sh on push/PR
 ```
 
@@ -139,6 +140,16 @@ Static checks: `dev/qa.sh` (podman, no running dev stack needed). Same checks ru
   After fixing a baseline entry run `dev/qa.sh baseline` and commit the smaller baseline.
 - Config: `phpstan.neon.dist` (shared) + `dev/qa/phpstan-j{5,6}.neon`; tools pinned in `composer.lock`.
 
-There are no runtime tests yet (planned: fixture-based XML sitemap integration test). At minimum also:
-- If containers run: load the HTML sitemap and regenerate the XML on J4, J5 and J6. Check that the XML is well-formed
-  (`xmllint --noout`) and that the Joomla logs have no new warnings or deprecations.
+Integration test: `dev/test.sh` (needs the running dev stack, J5 and J6; runs from the host via HTTP + DB port):
+- Applies `tests/integration/fixture.sql` (ids 9000-9099: menu `swtest`, articles, newsfeeds, sitemaps 9000 `swtest`
+  with default options and 9001 `swtest-dedup` with duplicate removal, scheduler tasks, a temporary super user with a
+  random password), writes the XML twice (webcron as guest, backend toolbar as super user), checks PHP messages,
+  well-formedness, duplicates, absolute URLs and new log entries, compares the normalised output with
+  `tests/integration/expected/` and removes the data again (`cleanup.sql`).
+- One expectation for J5 and J6. `-v 6` one version, `-k` keep the data (prints the admin login), `-c` remove it,
+  `-a` write the current output as expected – then review the diff by hand before committing it.
+- **Every bug fix in the sitemap output gets a case in `fixture.sql`** (comment: what it guards) and the reviewed
+  expected files. Check that the case fails without the fix (`git stash`, run, `git stash pop`).
+- Cases are only meaningful if nothing else produces the same URL: "remove duplicate menu items" drops every item
+  with the same option/view/id, so give each case its own target.
+- After template or layout changes also look at the HTML sitemap in the browser; the test only reads links.

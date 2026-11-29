@@ -1,0 +1,15 @@
+# SW Test Menu
+SW Category Blog -> /index.php/sw-blog
+  SW Public & Recent -> /index.php/sw-article-public
+  SW Old With Image -> /index.php/sw-heading/sw-child-article
+SW Article Registered -> /index.php/sw-article-registered
+SW Article Missing -> /index.php/sw-article-missing
+SW Article Unpublished -> /index.php/sw-article-unpublished
+SW Alias -> /index.php/sw-article-public
+SW External URL -> https://www.example.com/external
+SW Relative URL -> /index.php/component/users?view=login&sw=1&Itemid=9007
+SW Own Domain URL -> {BASE}/sw-own-page.html?a=1&b=2
+SW Newsfeeds -> /index.php/sw-newsfeeds
+  SW Feed Public -> /index.php/sw-newsfeeds/sw-feed-public
+SW Root Relative URL -> /sw-root-relative.html
+SW Alias Target -> /index.php/sw-alias-target

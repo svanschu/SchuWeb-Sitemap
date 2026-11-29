@@ -1,0 +1,9 @@
+{BASE}/index.php/sw-blog | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-article-public | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-heading/sw-child-article | changefreq=weekly | priority=0.5
+{BASE}/index.php/component/users?view=login&sw=1&Itemid=9007 | changefreq=weekly | priority=0.5
+{BASE}/sw-own-page.html?a=1&b=2 | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-newsfeeds | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-newsfeeds/sw-feed-public | changefreq=weekly | priority=0.5
+{BASE}/sw-root-relative.html | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-alias-target | changefreq=weekly | priority=0.5
