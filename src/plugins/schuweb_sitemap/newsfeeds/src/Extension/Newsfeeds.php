@@ -99,6 +99,11 @@ class Newsfeeds extends CMSPlugin implements SubscriberInterface
         if ($sitemap->isImagesitemap())
             return null;
 
+        // A news sitemap is for news articles only, a newsfeed page lists external feed items
+        if ($sitemap->isNewssitemap()) {
+            return;
+        }
+
         $newsfeed_query = parse_url($parent->link);
         parse_str(html_entity_decode($newsfeed_query['query']), $newsfeed_vars);
         $view = ArrayHelper::getValue($newsfeed_vars, 'view', 0);

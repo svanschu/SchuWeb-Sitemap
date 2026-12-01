@@ -1,4 +1,2 @@
 {BASE}/index.php/sw-article-public
     news: SW Public & Recent | name=SW Test | language=en-GB
-{BASE}/index.php/sw-newsfeeds/sw-feed-public
-    news: SW Feed Public | name=SW Test | language=en-GB
