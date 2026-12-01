@@ -147,7 +147,8 @@ Static checks: `dev/qa.sh` (podman, no running dev stack needed). Same checks ru
 Integration test: `dev/test.sh` (needs the running dev stack, J5 and J6; runs from the host via HTTP + DB port):
 - Applies `tests/integration/fixture.sql` (ids 9000-9099: menu `swtest`, articles, newsfeeds, sitemaps 9000 `swtest`
   with default options and 9001 `swtest-dedup` with duplicate removal, scheduler tasks, a temporary super user with a
-  random password), writes the XML twice (webcron as guest, backend toolbar as super user), checks PHP messages,
+  random password), writes the XML twice (webcron as guest, backend toolbar as super user), reads the HTML
+  sitemaps as guest and as logged-in user (`*.user.html.txt`), checks PHP messages,
   well-formedness, duplicates, absolute URLs and new log entries, compares the normalised output with
   `tests/integration/expected/` and removes the data again (`cleanup.sql`).
 - One expectation for J5 and J6. `-v 6` one version, `-k` keep the data (prints the admin login), `-c` remove it,

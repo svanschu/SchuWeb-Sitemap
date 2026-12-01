@@ -279,8 +279,12 @@ class Content extends CMSPlugin implements SubscriberInterface
 
                 $row = $db->loadObject();
 
-                if ($sitemap->isXmlsitemap() && !$this->isArticleVisible($row, $groups)) {
-                    // The menu item leads to an error page, but its child menu items are still valid
+                // In the HTML sitemap, "show unauthorized links" may keep published articles the visitor can't open
+                $visible = $this->isArticleVisible($row, $groups)
+                    || (!$sitemap->isXmlsitemap() && $this->params->get('show_unauth') && $this->isArticlePublished($row));
+
+                if (!$visible) {
+                    // The menu item leads to an error or login page, but its child menu items are still valid
                     $parent->browserNav = 3;
                     break;
                 }
@@ -590,12 +594,26 @@ class Content extends CMSPlugin implements SubscriberInterface
      */
     private function isArticleVisible(?object $row, array $groups): bool
     {
-        // Published and archived articles can be shown
-        if (!$row || !in_array((int) $row->state, [1, 2], true) || (int) $row->cat_published < 1) {
+        if (!$this->isArticlePublished($row)) {
             return false;
         }
 
-        if (!in_array((int) $row->access, $groups) || !in_array((int) $row->cat_access, $groups)) {
+        return in_array((int) $row->access, $groups) && in_array((int) $row->cat_access, $groups);
+    }
+
+    /**
+     * Check if an article exists and is published (or archived) for everyone, regardless of access levels
+     *
+     * @param   ?object  $row  Article with state, publish dates and its category's published state
+     *
+     * @return  bool
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function isArticlePublished(?object $row): bool
+    {
+        // Published and archived articles can be shown
+        if (!$row || !in_array((int) $row->state, [1, 2], true) || (int) $row->cat_published < 1) {
             return false;
         }
 

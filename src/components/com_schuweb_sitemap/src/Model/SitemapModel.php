@@ -401,6 +401,12 @@ class SitemapModel extends ItemModel
                 $pathref->subnodes->$id = $node;
 
                 $this->getSubNodes($pathref->subnodes->$id, $node, $item->items);
+
+                // A plugin marks a component menu item as "no link" if the visitor can't open its content.
+                // It stays as a label for its child items, without children it is left out.
+                if ($item->type === 'component' && $node->browserNav == 3 && empty((array) ($node->subnodes ?? []))) {
+                    unset($pathref->subnodes->$id);
+                }
             }
         }
     }

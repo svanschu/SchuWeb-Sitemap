@@ -15,11 +15,12 @@
 #        webcron: runs the tasks as a guest, like the scheduler does
 #        backend: logs in as the super user and uses the toolbar tasks (sitemaps.createxml*);
 #                 the result must be the same, an admin must not get restricted items into the files
-#   3. checks: PHP messages, task result, well-formed XML, no duplicate / non-absolute URLs,
+#   3. reads the HTML sitemaps as a guest and as the logged-in super user (it may see more)
+#   4. checks: PHP messages, task result, well-formed XML, no duplicate / non-absolute URLs,
 #      no new WARNING/ERROR lines in the Joomla logs (if the web root is readable)
-#   4. compares the normalised XML files and HTML sitemaps with tests/integration/expected/
+#   5. compares the normalised XML files and HTML sitemaps with tests/integration/expected/
 #      (one expectation for all Joomla versions: a difference between them is a finding as well)
-#   5. removes the test data again
+#   6. removes the test data again
 #
 # Site settings (defaults = ~/container/sitemap-dev, see CLAUDE.md) can be overridden per run:
 #   TEST_WEB=http://... TEST_DBHOST=... TEST_DBPORT=... TEST_DBUSER=... TEST_DBPASS=... TEST_DBNAME=...
@@ -153,16 +154,32 @@ check_files() {
     return 0  # the last test above must not end the script (set -e)
 }
 
+# check_html [user]: read the HTML sitemaps as a guest, or as the logged-in test user (files *.user.html.txt)
 check_html() {
-    local id html code msgs
+    local who=${1:-guest} id html code msgs jar="$out/frontend-cookies" token suffix=""
+    local curl_args=(-sL -m 60)
+    if [[ "$who" == user ]]; then
+        rm -f "$jar"
+        token="$(curl -sL -c "$jar" -b "$jar" "$WEB/index.php?option=com_users&view=login" \
+            | grep -oE 'name="[a-f0-9]{32}" value="1"' | head -1 | cut -d'"' -f2)"
+        [[ -n "$token" ]] || { fail "frontend: no login form"; return 0; }
+        curl -sL -c "$jar" -b "$jar" -o /dev/null \
+            --data-urlencode "username=$ADMIN_USER" --data-urlencode "password=$ADMIN_PASS" \
+            -d "option=com_users&task=user.login&return=&$token=1" "$WEB/index.php"
+        curl_args+=(-c "$jar" -b "$jar")
+        suffix=".user"
+    fi
     for id in "${SITEMAPS[@]}"; do
-        html="$out/sitemap-$id.html"
-        code="$(curl -sL -m 60 -o "$html" -w '%{http_code}' "$WEB/index.php?option=com_schuweb_sitemap&view=sitemap&id=$id")"
-        [[ "$code" == "200" ]] || fail "HTML sitemap $id: HTTP $code"
+        html="$out/sitemap-$id$suffix.html"
+        code="$(curl "${curl_args[@]}" -o "$html" -w '%{http_code}' "$WEB/index.php?option=com_schuweb_sitemap&view=sitemap&id=$id")"
+        [[ "$code" == "200" ]] || fail "HTML sitemap $id ($who): HTTP $code"
         msgs="$(phpmsgs < "$html")"
-        [[ -n "$msgs" ]] && fail "PHP messages in HTML sitemap $id:" && echo "$msgs" | sed 's/^/    /'
-        php "$T/normalize.php" html "$html" "$WEB" > "$html.txt" || fail "HTML sitemap $id could not be read"
+        [[ -n "$msgs" ]] && fail "PHP messages in HTML sitemap $id ($who):" && echo "$msgs" | sed 's/^/    /'
+        php "$T/normalize.php" html "$html" "$WEB" > "$html.txt" || fail "HTML sitemap $id ($who) could not be read"
     done
+    if [[ "$who" == user ]] && ! grep -q 'SW Registered Menu Item' "$out/sitemap-9000.user.html.txt"; then
+        fail "frontend: login failed (registered menu item not shown)"
+    fi
     return 0  # the last test above must not end the script (set -e)
 }
 
@@ -230,6 +247,7 @@ for v in "${VLIST[@]}"; do
     run_webcron
     check_files webcron
     check_html
+    check_html user
     compare webcron
 
     # backend round: same expectation (the HTML sitemap is checked again as a guest)
@@ -239,6 +257,7 @@ for v in "${VLIST[@]}"; do
     run_backend
     check_files backend
     check_html
+    check_html user
     [[ $ACCEPT -eq 1 ]] || compare backend
 
     for f in "${!before[@]}"; do
