@@ -18,7 +18,7 @@
         <maintainer>Sven Schultschik</maintainer>
         <maintainerurl>http://www.schultschik.de</maintainerurl>
         <targetplatform name="joomla" version="6"/>
-        <php_minimum>8.0.0</php_minimum>
+        <php_minimum>8.1.0</php_minimum>
     </update>
     <update>
         <name>SchuWeb Sitemap</name>
@@ -38,7 +38,7 @@
         <maintainer>Sven Schultschik</maintainer>
         <maintainerurl>http://www.schultschik.de</maintainerurl>
         <targetplatform name="joomla" version="5"/>
-        <php_minimum>8.0.0</php_minimum>
+        <php_minimum>8.1.0</php_minimum>
     </update>
     <update>
         <name>SchuWeb Sitemap</name>
@@ -58,7 +58,7 @@
         <maintainer>Sven Schultschik</maintainer>
         <maintainerurl>http://www.schultschik.de</maintainerurl>
         <targetplatform name="joomla" version="4"/>
-        <php_minimum>8.0.0</php_minimum>
+        <php_minimum>8.1.0</php_minimum>
     </update>
     <update>
         <name>SchuWeb Sitemap</name>
