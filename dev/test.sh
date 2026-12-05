@@ -228,9 +228,14 @@ for v in "${VLIST[@]}"; do
         WHERE type = 'component' AND element = 'com_scheduler' AND JSON_VALUE(params, '$.webcron.enabled') = '1'")"
     [[ -n "$KEY" ]] || { fail "webcron of the scheduler is not enabled"; continue; }
 
+    # line count of each Joomla log before the run (a log created during the run is read from line 1)
     declare -A before=()
+    logdir=""
     if [[ -n "$WEBROOT" && -d "$WEBROOT/administrator/logs" ]]; then
-        for f in "$WEBROOT"/administrator/logs/*.php; do before[$f]=$(wc -l < "$f"); done
+        logdir="$WEBROOT/administrator/logs"
+        for f in "$logdir"/*.php; do
+            if [[ -f "$f" ]]; then before[$f]=$(wc -l < "$f"); fi
+        done
     fi
 
     # new random password for the temporary super user on every run
@@ -260,8 +265,9 @@ for v in "${VLIST[@]}"; do
     check_html user
     [[ $ACCEPT -eq 1 ]] || compare backend
 
-    for f in "${!before[@]}"; do
-        new="$(tail -n +"$(( before[$f] + 1 ))" "$f" | grep -E 'WARNING|ERROR|CRITICAL|EMERGENCY' | grep -vE "$KNOWN" || true)"
+    for f in ${logdir:+"$logdir"/*.php}; do
+        if [[ ! -f "$f" ]]; then continue; fi
+        new="$(tail -n +"$(( ${before[$f]:-0} + 1 ))" "$f" | grep -E 'WARNING|ERROR|CRITICAL|EMERGENCY' | grep -vE "$KNOWN" || true)"
         [[ -n "$new" ]] && fail "new entries in $(basename "$f"):" && echo "$new" | sed 's/^/    /'
     done
     unset before
