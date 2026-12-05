@@ -31,7 +31,8 @@
 # "component/x?view=". Those diffs are accepted, any other one fails.
 set -euo pipefail
 
-REPO="$(git rev-parse --show-toplevel)"
+# the core repo (this script also runs from a plugin repo: ../SchuWeb-Sitemap/dev/install-test.sh)
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
 STACK="$HOME/container/sitemap-install-test"
 FORM="$REPO/dev/lib/form-body.php"
 VERSIONS="4,5,6" KEEP=0
@@ -53,7 +54,7 @@ NEW="$(realpath "$1")"
 if [[ $# -ge 2 ]]; then
     OLD="$(realpath "$2")"
 else
-    tag="$(git -C "$REPO" describe --tags --abbrev=0)"
+    tag="$(git describe --tags --abbrev=0)"
     OLD="$(ls -t "$HOME/Git/packages/SchuWeb_Sitemap/pkg_schuweb_sitemap_${tag}_"*.zip \
         "$HOME/Dokumente/SchuWebExt/releases/schuweb_sitemap/pkg_schuweb_sitemap_${tag}_"*.zip 2>/dev/null | sed -n 1p || true)"
     [[ -n "$OLD" ]] || { echo "no zip of the last release $tag found, give <old zip>"; exit 2; }
