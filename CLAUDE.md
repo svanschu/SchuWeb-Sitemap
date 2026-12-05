@@ -94,9 +94,12 @@ When adding a string, add it to en-GB; also register new language files in the m
 ## Dev environment (podman)
 
 `~/container/sitemap-dev/podman-compose.yml`. The containers are **not** always running; ask before starting them.
-The stack runs **rootful**: `sudo podman-compose up -d db-j5 php-j5` (the data dirs are owned by host uid 999/33).
-Rootless podman fails on the DB data dir, and Claude cannot `sudo`, so ask the user to start or stop it.
-With the DB port published, Claude can still query it from the host: `mariadb -h127.0.0.1 -P43011 -ujdev -pjdevpw jdevdb`.
+The stack runs **rootless**, no sudo: `podman-compose up -d db-j5 php-j5` (Claude can start/stop it after asking).
+`userns_mode: keep-id` maps www-data (33) and mysql (999) in the containers to the host user, so web roots and DB
+dirs belong to the host user (editable without sudo). Requires the host AppArmor override
+`/etc/apparmor.d/local/usr.sbin.apache2` with `signal (receive) peer=crun,`: without it the host's apache2 profile
+attaches to the containerised Apache and the containers can't be stopped. Same setup in `sitemap-install-test` and
+`~/container/jed-checker`. Query the DB from the host: `mariadb -h127.0.0.1 -P43011 -ujdev -pjdevpw jdevdb`.
 
 | Joomla | Web | MariaDB (host) | Xdebug port | Web root on host |
 |--------|-----|----------------|-------------|------------------|
@@ -107,7 +110,7 @@ With the DB port published, Claude can still query it from the host: `mariadb -h
 - DB: `jdevdb`, user `jdev` / `jdevpw` (dev only). DB host inside the network: `db-j4|db-j5|db-j6`.
 - Every repo is mounted into the PHP containers at `/<RepoName>` (e.g. `/SchuWeb-Sitemap`); the Joomla trees contain
   symlinks to those paths, so source edits are live. `dev/setup-dev-container.sh` creates **all** links, including the
-  sibling plugin repos. Run it inside the container (no argument) or on the host as `sudo dev/setup-dev-container.sh <webroot>`.
+  sibling plugin repos. Run it inside the container (no argument) or on the host as `dev/setup-dev-container.sh <webroot>`.
   It is safe to run again. The links point at container paths and therefore dangle on the host.
   `plugins/schuweb_sitemap` must be a real directory with one link per plugin. A link to the whole folder makes other
   scripts write into the git tree.

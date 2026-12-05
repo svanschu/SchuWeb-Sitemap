@@ -3,7 +3,7 @@
 #
 # Usage:
 #   inside the container:  /SchuWeb-Sitemap/dev/setup-dev-container.sh
-#   on the host:           sudo dev/setup-dev-container.sh ~/container/sitemap-dev/j6/html
+#   on the host:           dev/setup-dev-container.sh ~/container/sitemap-dev/j6/html
 #
 # Link targets are always the *container* mount paths (/SchuWeb-Sitemap...), so the
 # links dangle on the host but work inside the PHP container. Safe to run repeatedly.
