@@ -18,7 +18,8 @@ src/
 builder.xml      Phing build (creates package zip)
 update.xml       Joomla update server feed (one <update> per Joomla major: 6, 5, 4)
 changelog.xml    Joomla changelog feed (<fix>/<addition>/<change>/<remove>/<note>)
-dev/             container dev setup script, build.sh, qa.sh (static checks), test.sh (integration test)
+dev/             container dev setup script, build.sh, qa.sh (static checks), test.sh (integration test),
+                 install-test.sh (install + update test of a built zip)
 tests/integration/   fixture.sql, cleanup.sql, normalize.php, expected/ (integration test data)
 .github/workflows/qa.yml   GitHub Actions: runs dev/qa.sh on push/PR
 ```
@@ -131,6 +132,10 @@ With the DB port published, Claude can still query it from the host: `mariadb -h
     `https://github.com/svanschu/SchuWeb-Sitemap/releases/download/X.Y.Z/pkg_schuweb_sitemap_X.Y.Z_<YYYYMMDD>.zip`
     and `<sha512>` of the built zip in **each** targetplatform block (6, 5, 4).
 - Before release: install test + update test from previous version in `sitemap-install-test`, JED checker.
+  `dev/install-test.sh <new zip> [<old zip>]` does the install and update test (needs the running install-test stack;
+  for a plugin repo: `-b <core zip> <new plugin zip> <old plugin zip>`). Per Joomla version it does a fresh install
+  with `dev/test.sh`, then installs the old zip, creates a sitemap through the edit form, updates to the new zip and
+  checks the stored data, edit form, HTML sitemap, XML files, `dev/test.sh` and the logs. `-k` keeps the saved pages.
 
 ## Verifying changes
 
