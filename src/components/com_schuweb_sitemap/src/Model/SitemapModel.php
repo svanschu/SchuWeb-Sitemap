@@ -145,7 +145,7 @@ class SitemapModel extends ItemModel
     {
         $app = Factory::getApplication();
 
-        $jinput = $app->input;
+        $jinput = $app->getInput();
         // Load state from the request.
         $pk = $jinput->getInt('id');
 
@@ -827,7 +827,7 @@ class SitemapModel extends ItemModel
         // Initialize variables.
         $pk = (int) $this->getState('sitemap.id');
 
-        $view = Factory::$application->input->getCmd('view', 'html');
+        $view = Factory::getApplication()->getInput()->getCmd('view', 'html');
         if ($view != 'xml' && $view != 'html') {
             return false;
         }
@@ -851,7 +851,7 @@ class SitemapModel extends ItemModel
     public function getSitemapItems($view = null)
     {
         if (!isset($view)) {
-            $view = Factory::getApplication()->input->getCmd('view');
+            $view = Factory::getApplication()->getInput()->getCmd('view');
         }
 
         /** @var DatabaseDriver $db */

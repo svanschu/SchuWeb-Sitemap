@@ -76,7 +76,7 @@ class HtmlView extends BaseHtmlView
         $this->addToolbar();
 
         parent::display($tpl);
-        $app->input->set('hidemainmenu', true);
+        $app->getInput()->set('hidemainmenu', true);
     }
 
     private function handleMenus()

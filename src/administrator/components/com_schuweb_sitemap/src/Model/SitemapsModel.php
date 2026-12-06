@@ -86,7 +86,7 @@ class SitemapsModel extends ListModel
     protected function populateState($ordering = null, $direction = null)
     {
         // Adjust the context to support modal layouts.
-        if ($layout = Factory::$application->input->getVar('layout')) {
+        if ($layout = Factory::getApplication()->getInput()->getCmd('layout')) {
             $this->context .= '.' . $layout;
         }
 
