@@ -174,13 +174,18 @@ class HtmlView extends BaseHtmlView
         $menus = $app->getMenu();
         // Without a menu item for this sitemap, use the title of the sitemap
         $title = (string) $this->item->title;
+        $ownMenuItem = false;
 
         // Because the application sets a default page title, we need to get it from the menu item itself
         if ($menu = $menus->getActive()) {
             if (isset($menu->query['view']) && isset($menu->query['id'])) {
 
-                if ($menu->query['view'] == 'sitemap' && $menu->query['id'] == $this->item->id) {
+                if (
+                    ($menu->query['option'] ?? '') === 'com_schuweb_sitemap'
+                    && $menu->query['view'] == 'sitemap' && $menu->query['id'] == $this->item->id
+                ) {
                     $title = (string) $menu->title;
+                    $ownMenuItem = true;
 
                     // set meta description and keywords from menu item's params
                     $params = new Registry();
@@ -193,6 +198,13 @@ class HtmlView extends BaseHtmlView
                     }
                 }
             }
+        }
+
+        // The page heading of another menu item (e.g. the home page) doesn't belong to this sitemap
+        if ($ownMenuItem) {
+            $this->params->def('page_heading', $this->params->get('page_title', $title));
+        } else {
+            $this->params->set('page_heading', (string) $this->item->title);
         }
 
         if (empty($title)) {

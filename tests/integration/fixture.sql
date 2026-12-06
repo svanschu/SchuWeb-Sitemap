@@ -80,10 +80,11 @@ VALUES
 -- Menu 'swtest' (nested set: appended after the last node, the root is widened)
 -- ---------------------------------------------------------------------------------------------
 INSERT INTO #__menu_types (id, asset_id, menutype, title, description, client_id)
-VALUES (9000, 0, 'swtest', 'SW Test Menu', 'SchuWeb Sitemap integration test', 0);
+VALUES (9000, 0, 'swtest', 'SW Test Menu', 'SchuWeb Sitemap integration test', 0),
+       (9001, 0, 'swtest-other', 'SW Test Other Menu', 'SchuWeb Sitemap integration test, not in a sitemap', 0);
 
 SET @m = (SELECT rgt FROM #__menu WHERE id = 1);
-UPDATE #__menu SET rgt = @m + 40 WHERE id = 1;
+UPDATE #__menu SET rgt = @m + 44 WHERE id = 1;
 
 INSERT INTO #__menu
     (id, menutype, title, alias, path, link, type, published, parent_id, level, component_id,
@@ -164,7 +165,19 @@ VALUES
     (9018, 'swtest', 'SW Alias Target', 'sw-alias-target', 'sw-alias-target',
      'index.php?option=com_users&view=reset', 'component', 1, 1, 1,
      (SELECT extension_id FROM #__extensions WHERE type = 'component' AND element = 'com_users'),
-     0, 1, '', '{}', @m + 36, @m + 37, 0, '*', 0);
+     0, 1, '', '{}', @m + 36, @m + 37, 0, '*', 0),
+
+    -- menu 'swtest-other' (not in a sitemap), used by dev/test.sh to check the page heading (h1):
+    -- sitemap 9000 opened with the Itemid of another page: heading = sitemap title, not 'SW Wrong Heading' (#170)
+    (9019, 'swtest-other', 'SW Other Page', 'sw-other-page', 'sw-other-page',
+     'index.php?option=com_users&view=remind', 'component', 1, 1, 1,
+     (SELECT extension_id FROM #__extensions WHERE type = 'component' AND element = 'com_users'),
+     0, 1, '', '{"show_page_heading":"1","page_heading":"SW Wrong Heading"}', @m + 38, @m + 39, 0, '*', 0),
+    -- own menu item of sitemap 9001 (9000 has none): heading = its page heading
+    (9020, 'swtest-other', 'SW Sitemap Menu Item', 'sw-sitemap-menu-item', 'sw-sitemap-menu-item',
+     'index.php?option=com_schuweb_sitemap&view=sitemap&id=9001', 'component', 1, 1, 1,
+     (SELECT extension_id FROM #__extensions WHERE type = 'component' AND element = 'com_schuweb_sitemap'),
+     0, 1, '', '{"show_page_heading":"1","page_heading":"SW Own Heading"}', @m + 40, @m + 41, 0, '*', 0);
 
 -- ---------------------------------------------------------------------------------------------
 -- Sitemaps with the same menu

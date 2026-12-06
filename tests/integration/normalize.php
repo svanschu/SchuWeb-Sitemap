@@ -4,13 +4,14 @@
  * Turns a generated sitemap into a stable text form that can be compared with the expected file.
  * Dates (lastmod, news publication date) are left out, the site URL is replaced with {BASE}.
  *
- * Usage: php normalize.php xml|html <file> <base url>
+ * Usage: php normalize.php xml|html|heading <file> <base url>
+ *   heading: only the page heading (h1) of an HTML sitemap, or "(none)"
  *
  * Part of the integration test (dev/test.sh), not of the extension package.
  */
 
-if ($argc !== 4 || !in_array($argv[1], ['xml', 'html'], true)) {
-    fwrite(STDERR, "usage: php normalize.php xml|html <file> <base url>\n");
+if ($argc !== 4 || !in_array($argv[1], ['xml', 'html', 'heading'], true)) {
+    fwrite(STDERR, "usage: php normalize.php xml|html|heading <file> <base url>\n");
     exit(2);
 }
 
@@ -65,6 +66,11 @@ if ($mode === 'xml') {
     if (!$root) {
         fwrite(STDERR, "$file has no SchuWeb_Sitemap block\n");
         exit(1);
+    }
+    if ($mode === 'heading') {
+        $h1 = $xp->query('.//h1', $root)->item(0);
+        echo $h1 ? $text($h1->textContent) : '(none)', "\n";
+        exit(0);
     }
     foreach ($xp->query('.//h2[contains(@class,"menutitle")] | .//a', $root) as $node) {
         if ($node->nodeName === 'h2') {

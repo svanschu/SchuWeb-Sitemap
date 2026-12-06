@@ -15,7 +15,8 @@
 #        webcron: runs the tasks as a guest, like the scheduler does
 #        backend: logs in as the super user and uses the toolbar tasks (sitemaps.createxml*);
 #                 the result must be the same, an admin must not get restricted items into the files
-#   3. reads the HTML sitemaps as a guest and as the logged-in super user (it may see more)
+#   3. reads the HTML sitemaps as a guest and as the logged-in super user (it may see more),
+#      and the page heading with another page's menu item (9000) and with the sitemap's own one (9001)
 #   4. checks: PHP messages, task result, well-formed XML, no duplicate / non-absolute URLs,
 #      no new WARNING/ERROR lines in the Joomla logs (if the web root is readable)
 #   5. compares the normalised XML files and HTML sitemaps with tests/integration/expected/
@@ -48,7 +49,7 @@ while getopts "v:akc" o; do
         a) ACCEPT=1 ;;
         k) KEEP=1 ;;
         c) CLEAN_ONLY=1 ;;
-        *) sed -n '2,26p' "$0"; exit 2 ;;
+        *) sed -n '2,27p' "$0"; exit 2 ;;
     esac
 done
 
@@ -183,6 +184,18 @@ check_html() {
     return 0  # the last test above must not end the script (set -e)
 }
 
+# check_headings: page heading (h1) of the HTML sitemap 9000 with the Itemid of another page (fixture 9019,
+# must show the sitemap title) and of sitemap 9001 with its own menu item (9020, its page heading)
+check_headings() {
+    local pair id itemid html
+    for pair in 9000:9019 9001:9020; do
+        id=${pair%:*} itemid=${pair#*:}
+        html="$out/heading-$id.html"
+        curl -sL -m 60 -o "$html" "$WEB/index.php?option=com_schuweb_sitemap&view=sitemap&id=$id&Itemid=$itemid"
+        echo "sitemap $id, Itemid $itemid: $(php "$T/normalize.php" heading "$html" "$WEB" || echo '(not readable)')"
+    done > "$out/headings.html.txt"
+}
+
 # compare <round>: compare the normalised output with the expected files (or write them with -a)
 compare() {
     local round=$1 f b
@@ -253,6 +266,7 @@ for v in "${VLIST[@]}"; do
     check_files webcron
     check_html
     check_html user
+    check_headings
     compare webcron
 
     # backend round: same expectation (the HTML sitemap is checked again as a guest)
@@ -263,6 +277,7 @@ for v in "${VLIST[@]}"; do
     check_files backend
     check_html
     check_html user
+    check_headings
     [[ $ACCEPT -eq 1 ]] || compare backend
 
     for f in ${logdir:+"$logdir"/*.php}; do

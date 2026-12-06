@@ -1,0 +1,2 @@
+sitemap 9000, Itemid 9019: SW Test Sitemap
+sitemap 9001, Itemid 9020: SW Own Heading
