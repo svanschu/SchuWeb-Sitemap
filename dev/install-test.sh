@@ -7,11 +7,13 @@
 #
 #   <new zip>   the package to test
 #   <old zip>   the previous release (default for the core: pkg_schuweb_sitemap_<last tag>_*.zip
-#               from ~/Git/packages/SchuWeb_Sitemap or ~/Dokumente/SchuWebExt/releases/schuweb_sitemap)
+#               from ~/Dokumente/SchuWebExt/releases or ~/Git/packages/SchuWeb_Sitemap)
 #   -b <zip>    installed before the old / new zip in both rounds (e.g. the core package for a plugin test),
 #               can be given more than once
 #   -v 4,5,6    Joomla versions (default: all three)
 #   -k          keep the work folder with the saved pages and dev/test.sh output
+#   -i          only install the given zips (e.g. third party components for plugin tests), no test:
+#               dev/install-test.sh -i -v 6 pkg_kunena_v7.1.1.zip ...  They stay installed.
 #
 # What it does per site (the site is changed; it is a test site):
 #   0. checks that the DB belongs to the install-test web root (the dev stack uses the same ports),
@@ -39,24 +41,31 @@ VERSIONS="4,5,6" KEEP=0
 BASE=()
 ADMIN_ID=9900 ADMIN_USER=swit-admin
 
-while getopts "v:b:k" o; do
+INSTALL_ONLY=0
+while getopts "v:b:ki" o; do
     case $o in
         v) VERSIONS=$OPTARG ;;
         b) BASE+=("$(realpath "$OPTARG")") ;;
         k) KEEP=1 ;;
-        *) sed -n '2,31p' "$0"; exit 2 ;;
+        i) INSTALL_ONLY=1 ;;
+        *) sed -n '2,33p' "$0"; exit 2 ;;
     esac
 done
 shift $((OPTIND - 1))
-[[ $# -ge 1 ]] || { sed -n '2,31p' "$0"; exit 2; }
+[[ $# -ge 1 ]] || { sed -n '2,33p' "$0"; exit 2; }
 
+if [[ $INSTALL_ONLY -eq 1 ]]; then
+    ZIPS=()
+    for z in "$@"; do [[ -f "$z" ]] || { echo "not found: $z"; exit 2; }; ZIPS+=("$(realpath "$z")"); done
+    NEW="" OLD=""
+else
 NEW="$(realpath "$1")"
 if [[ $# -ge 2 ]]; then
     OLD="$(realpath "$2")"
 else
     tag="$(git describe --tags --abbrev=0)"
-    OLD="$(ls -t "$HOME/Git/packages/SchuWeb_Sitemap/pkg_schuweb_sitemap_${tag}_"*.zip \
-        "$HOME/Dokumente/SchuWebExt/releases/schuweb_sitemap/pkg_schuweb_sitemap_${tag}_"*.zip 2>/dev/null | sed -n 1p || true)"
+    OLD="$(find "$HOME/Dokumente/SchuWebExt/releases" "$HOME/Git/packages/SchuWeb_Sitemap" -maxdepth 3 \
+        -name "pkg_schuweb_sitemap_${tag}_*.zip" 2>/dev/null | sed -n 1p || true)"
     [[ -n "$OLD" ]] || { echo "no zip of the last release $tag found, give <old zip>"; exit 2; }
 fi
 for z in "$NEW" "$OLD" "${BASE[@]}"; do [[ -f "$z" ]] || { echo "not found: $z"; exit 2; }; done
@@ -69,6 +78,7 @@ if ! php -r 'exit(version_compare($argv[1], $argv[2], ">") ? 0 : 1);' "$(zipver 
     echo "new version $(zipver "$NEW") is not higher than old version $(zipver "$OLD"): Joomla refuses the update"
     echo "build the test package with a higher version, e.g. dev/build.sh X.Y.Z-test1"
     exit 2
+fi
 fi
 
 work="$(mktemp -d)"
@@ -239,7 +249,11 @@ for v in "${VLIST[@]}"; do
             '$.webcron', JSON_OBJECT('enabled', '1', 'key', IFNULL(JSON_VALUE(params, '$.webcron.key'), '$(head -c 12 /dev/urandom | xxd -p)')))
         WHERE type = 'component' AND element = 'com_scheduler'"
 
-    if login; then
+    if [[ $INSTALL_ONLY -eq 1 ]]; then
+        if login; then
+            for z in "${ZIPS[@]}"; do s0=$status; install "$z"; [[ $status -ne $s0 ]] || ok "installed $(basename "$z")"; done
+        fi
+    elif login; then
         echo "--- fresh install"
         uninstall_all
         for z in "${BASE[@]}" "$NEW"; do install "$z"; done
