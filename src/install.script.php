@@ -78,8 +78,7 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
             );
 
             $conditions = array(
-                $db->quoteName('type') . '=' . $db->quote('plugin'),
-                $db->quoteName('element') . '=' . $db->quote($extension->element),
+                $db->quoteName('extension_id') . '=' . (int) $extension->plugin_id,
             );
 
             $query->update($db->quoteName('#__extensions'))
@@ -96,7 +95,8 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
     }
 
     /**
-     * Returns a list of installed extension, where SchuWeb sitemap has the fitting plugin installed
+     * Returns a list of installed components, where SchuWeb sitemap has the fitting (disabled) plugin installed.
+     * plugin_id is the extension_id of that plugin.
      *
      * @return mixed
      *
@@ -109,7 +109,7 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
 
         $query = $db->getQuery(true);
 
-        $query->select('e.*')
+        $query->select('e.*, p.extension_id AS plugin_id')
             ->from($db->quoteName('#__extensions') . 'AS e')
             ->join('INNER', '#__extensions AS p ON SUBSTRING(e.element,5)=p.element and p.enabled=0 and p.type=\'plugin\' and p.folder=\'schuweb_sitemap\'')
             ->where('e.type=\'component\' and e.enabled=1');

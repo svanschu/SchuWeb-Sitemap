@@ -17,8 +17,8 @@
 #   0. checks that the DB belongs to the install-test web root (the dev stack uses the same ports),
 #      adds a temporary super user with a random password and enables the scheduler webcron
 #   1. fresh install: removes SchuWeb Sitemap (package + all plugins of the group schuweb_sitemap),
-#      installs base + new zip, checks messages and versions, enables the sitemap plugins
-#      (a fresh install leaves them disabled), runs dev/test.sh
+#      installs base + new zip, checks messages and versions, checks that the package enabled the sitemap
+#      plugins of installed components (core test only), enables the others, runs dev/test.sh
 #   2. update: removes everything again, installs base + old zip, creates a sitemap through the edit form
 #      (main menu, priority 0.8, daily, default sitemap), writes its XML and loads the dev/test.sh data,
 #      installs the new zip over it and checks:
@@ -149,9 +149,15 @@ expect_version() {  # expect_version <zip>: the parts of the zip have its versio
     if [[ -n "$v" && -z "$wrong" ]]; then ok "installed version $v"; else fail "expected version $v, got:"; versions | sed 's/^/    /'; fi
 }
 
-enable_plugins() {
-    local off
+enable_plugins() {  # enable_plugins [-c]: -c = the package install must have enabled the plugins of enabled components
+    local off must
     off="$(db -e "SELECT element FROM ${PRE}extensions WHERE type = 'plugin' AND folder = 'schuweb_sitemap' AND enabled = 0" | tr '\n' ' ')"
+    if [[ "${1:-}" == "-c" && ${#BASE[@]} -eq 0 ]]; then
+        must="$(db -e "SELECT p.element FROM ${PRE}extensions p JOIN ${PRE}extensions c
+            ON c.type = 'component' AND c.element = CONCAT('com_', p.element) AND c.enabled = 1
+            WHERE p.type = 'plugin' AND p.folder = 'schuweb_sitemap' AND p.enabled = 0" | tr '\n' ' ')"
+        if [[ -n "$must" ]]; then fail "sitemap plugins of installed components disabled after install: $must"; else ok "sitemap plugins enabled by the install"; fi
+    fi
     [[ -z "$off" ]] || echo "  note: sitemap plugins disabled after install: $off(enabled for the test)"
     db -e "UPDATE ${PRE}extensions SET enabled = 1 WHERE type = 'plugin' AND folder = 'schuweb_sitemap'"
 }
@@ -228,7 +234,7 @@ for v in "${VLIST[@]}"; do
         uninstall_all
         for z in "${BASE[@]}" "$NEW"; do install "$z"; done
         expect_version "$NEW"
-        enable_plugins
+        enable_plugins -c
         run_test
 
         echo "--- update from $(basename "$OLD")"
