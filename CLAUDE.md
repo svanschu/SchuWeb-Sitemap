@@ -137,15 +137,17 @@ attaches to the containerised Apache and the containers can't be stopped. Same s
     `https://github.com/svanschu/SchuWeb-Sitemap/releases/download/X.Y.Z/pkg_schuweb_sitemap_X.Y.Z_<YYYYMMDD>.zip`
     and `<sha512>` of the built zip in **each** targetplatform block (6, 5, 4).
 - Before release: install test + update test from previous version in `sitemap-install-test`, JED checker.
+  Released zips are archived in `~/Dokumente/SchuWebExt/releases/schuweb_sitemap/`.
   `dev/install-test.sh <new zip> [<old zip>]` does the install and update test (needs the running install-test stack;
   for a plugin repo: `-b <core zip> <new plugin zip> <old plugin zip>`). Per Joomla version it does a fresh install
   with `dev/test.sh`, then installs the old zip, creates a sitemap through the edit form, updates to the new zip and
   checks the stored data, edit form, HTML sitemap, XML files, `dev/test.sh` and the logs. `-k` keeps the saved pages.
+  `dev/install-test.sh -i [-v N] <zip>...` only installs zips (e.g. third-party components, they stay installed).
 - `dev/release-check.sh X.Y.Z` runs all pre-release checks in one go and stops at the first failure: `dev/qa.sh`,
   `dev/test.sh` (dev stack), build `X.Y.Z-test1`, switch to the install-test stack, `dev/install-test.sh`, JED checker,
   then stops those stacks, starts the dev stack again (if it ran before) and deletes the test zip. It changes no source.
-  From a plugin repo: `../SchuWeb-Sitemap/dev/release-check.sh [-c <core zip>] X.Y.Z` (php -l only, core `dev/test.sh`,
-  install test on top of the core zip, default = last core release). `/schuweb-release all` releases the core and all
+  From a plugin repo: `../SchuWeb-Sitemap/dev/release-check.sh [-c <core zip>] X.Y.Z` (full `dev/qa.sh`, core
+  `dev/test.sh`, install test on top of the core zip, default = last core release). `/schuweb-release all` releases the core and all
   changed plugins in one run, each with its own version.
 
 ## Verifying changes
@@ -156,6 +158,9 @@ Static checks: `dev/qa.sh` (podman, no running dev stack needed). Same checks ru
 - `dev/qa.sh compat` – PHPCompatibility (`phpcs.xml.dist`, testVersion 8.1-)
 - `dev/qa.sh phpstan [5|6]` – PHPStan level 3 + deprecation rules against a pristine Joomla 5 / 6 release
   (downloaded to `~/.cache/schuweb-qa`). J4 is not analysed: support ends with the next major.
+- Plugin repos: `../SchuWeb-Sitemap/dev/qa.sh` from the plugin repo uses the core's tools and settings plus the
+  plugin's `qa/phpstan.neon` (folders of its component, scanned from the dev web root of each Joomla major;
+  a major without the component is skipped) and `qa/phpstan-baseline-j{5,6}.neon`.
 - Existing findings live in `dev/qa/phpstan-baseline-j{5,6}.neon`. New code must not add entries.
   After fixing a baseline entry run `dev/qa.sh baseline` and commit the smaller baseline.
 - Config: `phpstan.neon.dist` (shared) + `dev/qa/phpstan-j{5,6}.neon`; tools pinned in `composer.lock`.

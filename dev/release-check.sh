@@ -9,7 +9,7 @@
 #        core + plugins this is the new core zip.
 #
 # Steps, it stops at the first failing one:
-#   1. static checks: dev/qa.sh (core); php -l only for a plugin repo (no PHPStan / PHPCompatibility setup there)
+#   1. static checks: dev/qa.sh (php -l, PHPCompatibility, PHPStan; a plugin repo uses its qa/ config)
 #   2. dev/test.sh: integration test J5 + J6 on the dev stack (started if needed); for a plugin repo it checks that
 #      the core output is unchanged with the plugin's working tree linked into the dev sites
 #   3. test build X.Y.Z-test1 (higher than the last release, Joomla refuses a downgrade)
@@ -26,7 +26,7 @@ set -euo pipefail
 REPO="$(git rev-parse --show-toplevel)"
 CORE="$(cd "$(dirname "$0")/.." && pwd)"
 PKG="$HOME/Git/packages/SchuWeb_Sitemap"
-OLDPKG="$HOME/Dokumente/SchuWebExt/releases/schuweb_sitemap"
+RELEASES="$HOME/Dokumente/SchuWebExt/releases"  # all released zips, one folder per project
 DEV="$HOME/container/sitemap-dev"
 INST="$HOME/container/sitemap-install-test"
 JED="$HOME/container/jed-checker"
@@ -63,11 +63,12 @@ wait_web() {  # wait_web <site url>: until the backend login answers with 200 (w
     echo "not reachable: $1"; return 1
 }
 step() { echo; echo "##### $*"; }
-# release_zip <repo> <zip prefix>: path of the zip of the repo's last release (local, else GitHub release asset)
+# release_zip <repo> <zip prefix>: path of the zip of the repo's last release
+# (~/Dokumente/SchuWebExt/releases, ~/Git/packages, else the GitHub release asset)
 release_zip() {
     local repo=$1 prefix=$2 tag z slug
     tag="$(git -C "$repo" describe --tags --abbrev=0)"
-    z="$(ls -t "$PKG/${prefix}_${tag}_"*.zip "$OLDPKG/${prefix}_${tag}_"*.zip 2>/dev/null | sed -n 1p || true)"
+    z="$(find "$RELEASES" "$PKG" -maxdepth 3 -name "${prefix}_${tag}_*.zip" 2>/dev/null | sed -n 1p || true)"
     if [[ -z "$z" ]]; then
         slug="$(git -C "$repo" remote get-url origin | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##')"
         gh release download "$tag" -R "$slug" -p "${prefix}_${tag}_*.zip" -D "$PKG" --skip-existing >&2 || true
@@ -97,7 +98,7 @@ cleanup() {
 trap cleanup EXIT
 
 step "1. static checks"
-if [[ $MODE == core ]]; then "$CORE/dev/qa.sh"; else "$CORE/dev/qa.sh" lint; fi
+"$CORE/dev/qa.sh"
 
 step "2. integration test (dev stack)"
 compose "$INST" stop || true
