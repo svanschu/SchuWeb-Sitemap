@@ -47,11 +47,11 @@ jobs:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: vendor
           key: vendor-${{ hashFiles('composer.lock') }}
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/schuweb-qa
           key: joomla-${{ matrix.joomla }}-${{ github.run_id }}
