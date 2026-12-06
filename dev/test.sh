@@ -105,7 +105,7 @@ run_webcron() {
 }
 
 run_backend() {
-    local jar="$out/cookies" token page id f t msgs
+    local jar="$out/cookies" token page id f t msgs mod
     rm -f "$jar"
     token="$(curl -s -c "$jar" -b "$jar" "$WEB/administrator/index.php" \
         | grep -oE 'name="[a-f0-9]{32}" value="1"' | head -1 | cut -d'"' -f2)"
@@ -118,10 +118,27 @@ run_backend() {
     msgs="$(phpmsgs <<< "$page")"
     [[ -n "$msgs" ]] && fail "PHP messages in the backend sitemap list:" && echo "$msgs" | sed 's/^/    /'
 
+    token="$(grep -oE 'name="[a-f0-9]{32}" value="1"' <<< "$page" | head -1 | cut -d'"' -f2)"
+    [[ -n "$token" ]] || { fail "backend: no form token in the sitemap list"; return; }
+
+    # edit form of a sitemap: shown without PHP messages, then closed again (check-in)
+    page="$(curl -sL -c "$jar" -b "$jar" "$WEB/administrator/index.php?option=com_schuweb_sitemap&task=sitemap.edit&id=9000")"
+    grep -q 'SW Test Sitemap' <<< "$page" || fail "backend: edit form of sitemap 9000 not shown"
+    msgs="$(phpmsgs <<< "$page")"
+    [[ -n "$msgs" ]] && fail "PHP messages in the backend edit form:" && echo "$msgs" | sed 's/^/    /'
+    curl -sL -c "$jar" -b "$jar" -o /dev/null -d "task=sitemap.cancel&id=9000&$token=1" \
+        "$WEB/administrator/index.php?option=com_schuweb_sitemap&view=sitemap&layout=edit&id=9000"
+
+    # the toolbar tasks need the form token: a link without it must not write the file (CSRF)
+    curl -sL -c "$jar" -b "$jar" -o /dev/null "$WEB/administrator/index.php?option=com_schuweb_sitemap&task=sitemaps.createxml&cid=9000"
+    mod="$(curl -sI "$WEB/swtest.xml" | grep -i '^last-modified:' | cut -d' ' -f2- | tr -d '\r')"
+    if [[ -n "$mod" && $(date -d "$mod" +%s) -ge $start ]]; then fail "backend: sitemaps.createxml without form token wrote the file"; fi
+
     for id in "${SITEMAPS[@]}"; do
         for f in ${SITEMAP_FILES[$id]}; do
             t="${TOOLBAR_TASK[$(file_type "$f")]}"
-            page="$(curl -sL -c "$jar" -b "$jar" "$WEB/administrator/index.php?option=com_schuweb_sitemap&task=sitemaps.$t&cid[]=$id")"
+            page="$(curl -sL -c "$jar" -b "$jar" -d "task=sitemaps.$t&cid[]=$id&$token=1" \
+                "$WEB/administrator/index.php?option=com_schuweb_sitemap&view=sitemaps")"
             msgs="$(phpmsgs <<< "$page")"
             [[ -n "$msgs" ]] && fail "PHP messages in backend task $t ($id):" && echo "$msgs" | sed 's/^/    /'
         done

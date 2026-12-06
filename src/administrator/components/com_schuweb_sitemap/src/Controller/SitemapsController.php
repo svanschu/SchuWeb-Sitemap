@@ -138,6 +138,9 @@ class SitemapsController extends AdminController
      */
     private function _createxml(string $type = '')
     {
+        // Check for request forgeries
+        $this->checkToken();
+
         $pks = (array) $this->input->getInt('cid');
         foreach ($pks as $pk) {
             $config             = ['ignore_request' => true, 'pk' => $pk];
