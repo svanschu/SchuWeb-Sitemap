@@ -35,7 +35,7 @@ set -euo pipefail
 
 # the core repo (this script also runs from a plugin repo: ../SchuWeb-Sitemap/dev/install-test.sh)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-STACK="$HOME/container/sitemap-install-test"
+STACK="${STACK:-$HOME/container/sitemap-install-test}"  # STACK=~/container/sitemap-dev with -i installs into the dev sites
 FORM="$REPO/dev/lib/form-body.php"
 VERSIONS="4,5,6" KEEP=0
 BASE=()
