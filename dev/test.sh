@@ -30,6 +30,9 @@
 #   plugin's sitemaps are checked and compared, with expected/ (expected-j<N>/<file> wins for that Joomla version,
 #   expected[-j<N>]/<round>/<file> for one round, webcron or backend). Every override is a known difference: say why
 #   in a README.md in expected[-j<N>]/.
+#   Files: tests/integration/webroot/ is copied into the web root before the fixture is applied (e.g. images);
+#   test.conf lists in WEBROOT_CLEAN the paths (relative to the web root) that are removed again, also files the
+#   component creates from them. Needs the web root on the host (TEST_WEBROOT).
 #   The plugin's fixture creates its own component content in its id range, its cleanup.sql removes all of it
 #   again (hand-made test data on the dev sites isn't touched).
 #
@@ -65,7 +68,7 @@ while getopts "v:akcp:" o; do
 done
 
 # fixture sets: the core one always, the plugin's on top with -p
-FIX_CLEAN=("$T/cleanup.sql") FIX_APPLY=("$T/fixture.sql") EXP="$T/expected" REQUIRES=""
+FIX_CLEAN=("$T/cleanup.sql") FIX_APPLY=("$T/fixture.sql") EXP="$T/expected" REQUIRES="" WEBROOT_CLEAN=() P=""
 if [[ -n "$PLUGIN" ]]; then
     P="$PLUGIN/tests/integration"
     [[ -f "$P/test.conf" ]] || { echo "no $P/test.conf"; exit 2; }
@@ -86,6 +89,21 @@ site() {
     DBNAME="${TEST_DBNAME:-jdevdb}"
     WEBROOT="${TEST_WEBROOT-$HOME/container/sitemap-dev/j$v/html}"
     NAME="j$v"
+}
+
+# webroot_files <copy|remove>: the plugin's tests/integration/webroot/ files (see "Files" above)
+webroot_files() {
+    local d
+    [[ -n "$P" && ( -d "$P/webroot" || ${#WEBROOT_CLEAN[@]} -gt 0 ) ]] || return 0
+    if [[ -z "$WEBROOT" || ! -w "$WEBROOT" ]]; then
+        fail "web root not writable: '$WEBROOT' (TEST_WEBROOT)"; return 1
+    fi
+    for d in "${WEBROOT_CLEAN[@]}"; do
+        [[ -n "$d" && "$d" != /* && "$d" != *..* ]] || { fail "WEBROOT_CLEAN: bad path '$d'"; return 1; }
+        rm -rf "${WEBROOT:?}/$d"
+    done
+    if [[ $1 == copy && -d "$P/webroot" ]]; then cp -r "$P/webroot/." "$WEBROOT/"; fi
+    return 0
 }
 
 db() { mariadb -h"$DBHOST" -P"$DBPORT" -u"$DBUSER" -p"$DBPASS" "$DBNAME" -N "$@"; }
@@ -239,7 +257,7 @@ check_headings() {
 # compare <round>: compare the normalised output with the expected files (or write them with -a)
 compare() {
     local round=$1 f b
-    if [[ $ACCEPT -eq 1 ]]; then
+    if [[ $ACCEPT -eq 1 && $round == webcron ]]; then
         mkdir -p "$EXP"
         cp "$out"/*.txt "$EXP/"
         echo "  $round: expected files written to $EXP - review them with git diff"
@@ -279,7 +297,7 @@ for v in "${VLIST[@]}"; do
     [[ -n "$PREFIX" ]] || { fail "no SchuWeb Sitemap tables in $DBNAME"; continue; }
 
     if [[ $CLEAN_ONLY -eq 1 ]]; then
-        sql_file "${FIX_CLEAN[@]}"; echo "  test data removed"; continue
+        sql_file "${FIX_CLEAN[@]}"; webroot_files remove; echo "  test data removed"; continue
     fi
 
     KEY="$(db -e "SELECT JSON_VALUE(params, '$.webcron.key') FROM ${PREFIX}extensions
@@ -302,6 +320,7 @@ for v in "${VLIST[@]}"; do
     if [[ -n "$REQUIRES" && -z "$(db -e "SELECT 1 FROM ${PREFIX}extensions WHERE type = 'component' AND element = '$REQUIRES' AND enabled = 1")" ]]; then
         echo "  $REQUIRES not installed, skipped"; continue
     fi
+    webroot_files copy || continue
     sql_file "${FIX_CLEAN[@]}" "${FIX_APPLY[@]}"
     echo "  test data applied"
 
@@ -326,7 +345,7 @@ for v in "${VLIST[@]}"; do
     check_html
     check_html user
     [[ -n "$PLUGIN" ]] || check_headings
-    [[ $ACCEPT -eq 1 ]] || compare backend
+    compare backend  # also with -a: a difference to the webcron round needs a round override
 
     for f in ${logdir:+"$logdir"/*.php}; do
         if [[ ! -f "$f" ]]; then continue; fi
@@ -340,6 +359,7 @@ for v in "${VLIST[@]}"; do
         echo "  backend login: $ADMIN_USER / $ADMIN_PASS (removed with dev/test.sh -c)"
     else
         sql_file "${FIX_CLEAN[@]}"
+        webroot_files remove
     fi
 done
 

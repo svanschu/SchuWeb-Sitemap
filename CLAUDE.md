@@ -178,6 +178,10 @@ Integration test: `dev/test.sh` (needs the running dev stack, J5 and J6; runs fr
   optional `expected-j<N>/` per Joomla version): `../SchuWeb-Sitemap/dev/test.sh -p .` from the plugin repo, J4/J5/J6.
   Ids 9100-9199 (Weblinks 9100-9119, Kunena 9120-, DPCalendar 9140-, Zoo 9160-, Ignite 9180-). The fixture creates
   its own component content and removes it again; the hand-made CLAUDE TEST data on the dev sites is not touched.
+  A known difference of one round goes into `expected[-j<N>]/<round>/` (`webcron`/`backend`, e.g. Kunena and Ignite
+  routers build other menu item paths in the backend), with a `README.md` saying why. Files (e.g. Ignite originals)
+  live in `tests/integration/webroot/`, are copied into the web root and removed via `WEBROOT_CLEAN` in `test.conf`.
+  `-a` also compares the backend round with the written files: check it for such differences.
 - **Every bug fix in the sitemap output gets a case in `fixture.sql`** (comment: what it guards) and the reviewed
   expected files. Check that the case fails without the fix (`git stash`, run, `git stash pop`).
 - Cases are only meaningful if nothing else produces the same URL: "remove duplicate menu items" drops every item
