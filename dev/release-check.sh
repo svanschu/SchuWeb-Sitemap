@@ -11,7 +11,8 @@
 # Steps, it stops at the first failing one:
 #   1. static checks: dev/qa.sh (php -l, PHPCompatibility, PHPStan; a plugin repo uses its qa/ config)
 #   2. dev/test.sh: integration test J5 + J6 on the dev stack (started if needed); for a plugin repo it checks that
-#      the core output is unchanged with the plugin's working tree linked into the dev sites
+#      the core output is unchanged with the plugin's working tree linked into the dev sites, then runs the
+#      plugin's own test (dev/test.sh -p, J4/J5/J6) if it has tests/integration/test.conf
 #   3. test build X.Y.Z-test1 (higher than the last release, Joomla refuses a downgrade)
 #   4. switches to ~/container/sitemap-install-test (same ports as the dev stack) and runs dev/install-test.sh:
 #      core:   fresh install + update from the last release, J4/J5/J6
@@ -105,6 +106,10 @@ compose "$INST" stop || true
 compose "$DEV" up -d
 wait_web http://localhost:43010 && wait_web http://localhost:43020
 (cd "$CORE" && dev/test.sh)
+if [[ $MODE == plugin && -f tests/integration/test.conf ]]; then
+    wait_web http://localhost:43000
+    "$CORE/dev/test.sh" -p "$REPO"
+fi
 
 step "3. test build $VER"
 "$CORE/dev/build.sh" "$VER" | grep -E 'WARNING|ALL OK|Error' || true

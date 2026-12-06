@@ -7,6 +7,7 @@
 #   dev/test.sh -a              # accept: write the current output as the new expected files
 #   dev/test.sh -k              # keep the test data in the database afterwards (for a look in the browser)
 #   dev/test.sh -c              # only remove the test data
+#   dev/test.sh -p <plugin repo>  # test of a sitemap plugin (default -v 4,5,6, see below)
 #
 # What it does per site:
 #   1. applies tests/integration/fixture.sql: menu 'swtest', articles, feeds, sitemaps 9000/9001,
@@ -23,6 +24,12 @@
 #      (one expectation for all Joomla versions: a difference between them is a finding as well)
 #   6. removes the test data again
 #
+# Plugin test (-p): the plugin repo has tests/integration/ with fixture.sql, cleanup.sql, test.conf and expected/.
+#   test.conf (bash) sets REQUIRES (component element, the site is skipped without it), TASKS, SITEMAPS and
+#   SITEMAP_FILES like below; ids 9100-9199. The core fixture is applied too (super user, webcron), but only the
+#   plugin's sitemaps are checked and compared, with expected/ (expected-j<N>/<file> wins for that Joomla version).
+#   The plugin's cleanup.sql removes only its menu, sitemap and task: component content stays on the site.
+#
 # Site settings (defaults = ~/container/sitemap-dev, see CLAUDE.md) can be overridden per run:
 #   TEST_WEB=http://... TEST_DBHOST=... TEST_DBPORT=... TEST_DBUSER=... TEST_DBPASS=... TEST_DBNAME=...
 #   TEST_WEBROOT=<path or empty>
@@ -30,7 +37,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"  # the core repo, also when run from a plugin repo
 T="$REPO/tests/integration"
-VERSIONS="5,6" ACCEPT=0 KEEP=0 CLEAN_ONLY=0
+VERSIONS="" ACCEPT=0 KEEP=0 CLEAN_ONLY=0 PLUGIN=""
 
 # scheduler tasks of fixture.sql, the sitemaps and the files each one has
 TASKS=(9000 9001)
@@ -43,15 +50,28 @@ ADMIN_USER=swtest-admin
 # PHP messages of third party code we can't fix (Zoo deprecations, Joomla's InputFilter on PHP 8.x)
 KNOWN='com_zoo|InputFilter\.php'
 
-while getopts "v:akc" o; do
+while getopts "v:akcp:" o; do
     case $o in
         v) VERSIONS=$OPTARG ;;
         a) ACCEPT=1 ;;
         k) KEEP=1 ;;
         c) CLEAN_ONLY=1 ;;
-        *) sed -n '2,27p' "$0"; exit 2 ;;
+        p) PLUGIN="$(cd "$OPTARG" && pwd)" ;;
+        *) sed -n '2,34p' "$0"; exit 2 ;;
     esac
 done
+
+# fixture sets: the core one always, the plugin's on top with -p
+FIX_CLEAN=("$T/cleanup.sql") FIX_APPLY=("$T/fixture.sql") EXP="$T/expected" REQUIRES=""
+if [[ -n "$PLUGIN" ]]; then
+    P="$PLUGIN/tests/integration"
+    [[ -f "$P/test.conf" ]] || { echo "no $P/test.conf"; exit 2; }
+    # shellcheck source=/dev/null
+    source "$P/test.conf"
+    FIX_CLEAN+=("$P/cleanup.sql") FIX_APPLY+=("$P/fixture.sql") EXP="$P/expected"
+    VERSIONS="${VERSIONS:-4,5,6}"
+fi
+VERSIONS="${VERSIONS:-5,6}"
 
 site() {
     local v=$1 n=$(( $1 - 4 ))  # J4 = 4300x, J5 = 4301x, J6 = 4302x
@@ -195,7 +215,7 @@ check_html() {
         [[ -n "$msgs" ]] && fail "PHP messages in HTML sitemap $id ($who):" && echo "$msgs" | sed 's/^/    /'
         php "$T/normalize.php" html "$html" "$WEB" > "$html.txt" || fail "HTML sitemap $id ($who) could not be read"
     done
-    if [[ "$who" == user ]] && ! grep -q 'SW Registered Menu Item' "$out/sitemap-9000.user.html.txt"; then
+    if [[ "$who" == user && -z "$PLUGIN" ]] && ! grep -q 'SW Registered Menu Item' "$out/sitemap-9000.user.html.txt"; then
         fail "frontend: login failed (registered menu item not shown)"
     fi
     return 0  # the last test above must not end the script (set -e)
@@ -217,16 +237,19 @@ check_headings() {
 compare() {
     local round=$1 f b
     if [[ $ACCEPT -eq 1 ]]; then
-        mkdir -p "$T/expected"
-        cp "$out"/*.txt "$T/expected/"
-        echo "  $round: expected files written to tests/integration/expected/ - review them with git diff"
+        mkdir -p "$EXP"
+        cp "$out"/*.txt "$EXP/"
+        echo "  $round: expected files written to $EXP - review them with git diff"
         return
     fi
+    local e
     for f in "$out"/*.txt; do
         b="$(basename "$f")"
-        if [[ ! -f "$T/expected/$b" ]]; then
+        e="$EXP/$b"
+        [[ -f "$EXP-$NAME/$b" ]] && e="$EXP-$NAME/$b"
+        if [[ ! -f "$e" ]]; then
             fail "$round: no expected file $b (run with -a once and review it)"
-        elif ! diff -u --label "expected/$b" --label "actual ($NAME, $round)" "$T/expected/$b" "$f" > "$out/diff"; then
+        elif ! diff -u --label "${e#"$(dirname "$EXP")"/}" --label "actual ($NAME, $round)" "$e" "$f" > "$out/diff"; then
             fail "$round: $b differs from the expected output:"; sed 's/^/    /' "$out/diff"
         fi
     done
@@ -251,7 +274,7 @@ for v in "${VLIST[@]}"; do
     [[ -n "$PREFIX" ]] || { fail "no SchuWeb Sitemap tables in $DBNAME"; continue; }
 
     if [[ $CLEAN_ONLY -eq 1 ]]; then
-        sql_file "$T/cleanup.sql"; echo "  test data removed"; continue
+        sql_file "${FIX_CLEAN[@]}"; echo "  test data removed"; continue
     fi
 
     KEY="$(db -e "SELECT JSON_VALUE(params, '$.webcron.key') FROM ${PREFIX}extensions
@@ -271,7 +294,10 @@ for v in "${VLIST[@]}"; do
     # new random password for the temporary super user on every run
     ADMIN_PASS="$(head -c 18 /dev/urandom | base64 | tr -d '/+=')"
     ADMIN_HASH="$(php -r 'echo password_hash($argv[1], PASSWORD_BCRYPT);' "$ADMIN_PASS")"
-    sql_file "$T/cleanup.sql" "$T/fixture.sql"
+    if [[ -n "$REQUIRES" && -z "$(db -e "SELECT 1 FROM ${PREFIX}extensions WHERE type = 'component' AND element = '$REQUIRES' AND enabled = 1")" ]]; then
+        echo "  $REQUIRES not installed, skipped"; continue
+    fi
+    sql_file "${FIX_CLEAN[@]}" "${FIX_APPLY[@]}"
     echo "  test data applied"
 
     out="$work/$NAME"
@@ -283,7 +309,7 @@ for v in "${VLIST[@]}"; do
     check_files webcron
     check_html
     check_html user
-    check_headings
+    [[ -n "$PLUGIN" ]] || check_headings
     compare webcron
 
     # backend round: same expectation (the HTML sitemap is checked again as a guest)
@@ -294,7 +320,7 @@ for v in "${VLIST[@]}"; do
     check_files backend
     check_html
     check_html user
-    check_headings
+    [[ -n "$PLUGIN" ]] || check_headings
     [[ $ACCEPT -eq 1 ]] || compare backend
 
     for f in ${logdir:+"$logdir"/*.php}; do
@@ -308,7 +334,7 @@ for v in "${VLIST[@]}"; do
         echo "  test data kept: $WEB/index.php?option=com_schuweb_sitemap&view=sitemap&id=9000 (and id=9001)"
         echo "  backend login: $ADMIN_USER / $ADMIN_PASS (removed with dev/test.sh -c)"
     else
-        sql_file "$T/cleanup.sql"
+        sql_file "${FIX_CLEAN[@]}"
     fi
 done
 

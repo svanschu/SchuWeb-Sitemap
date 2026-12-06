@@ -174,6 +174,10 @@ Integration test: `dev/test.sh` (needs the running dev stack, J5 and J6; runs fr
   `tests/integration/expected/` and removes the data again (`cleanup.sql`).
 - One expectation for J5 and J6. `-v 6` one version, `-k` keep the data (prints the admin login), `-c` remove it,
   `-a` write the current output as expected – then review the diff by hand before committing it.
+- Plugin repos have their own test in `tests/integration/` (`test.conf`, `fixture.sql`, `cleanup.sql`, `expected/`,
+  optional `expected-j<N>/` per Joomla version): `../SchuWeb-Sitemap/dev/test.sh -p .` from the plugin repo, J4/J5/J6.
+  Ids 9100-9199 (Weblinks 9100-9119, Kunena 9120-, DPCalendar 9140-, Zoo 9160-, Ignite 9180-). The fixture creates
+  its own component content and removes it again; the hand-made CLAUDE TEST data on the dev sites is not touched.
 - **Every bug fix in the sitemap output gets a case in `fixture.sql`** (comment: what it guards) and the reviewed
   expected files. Check that the case fails without the fix (`git stash`, run, `git stash pop`).
 - Cases are only meaningful if nothing else produces the same URL: "remove duplicate menu items" drops every item
