@@ -27,8 +27,11 @@
 # Plugin test (-p): the plugin repo has tests/integration/ with fixture.sql, cleanup.sql, test.conf and expected/.
 #   test.conf (bash) sets REQUIRES (component element, the site is skipped without it), TASKS, SITEMAPS and
 #   SITEMAP_FILES like below; ids 9100-9199. The core fixture is applied too (super user, webcron), but only the
-#   plugin's sitemaps are checked and compared, with expected/ (expected-j<N>/<file> wins for that Joomla version).
-#   The plugin's cleanup.sql removes only its menu, sitemap and task: component content stays on the site.
+#   plugin's sitemaps are checked and compared, with expected/ (expected-j<N>/<file> wins for that Joomla version,
+#   expected[-j<N>]/<round>/<file> for one round, webcron or backend). Every override is a known difference: say why
+#   in a README.md in expected[-j<N>]/.
+#   The plugin's fixture creates its own component content in its id range, its cleanup.sql removes all of it
+#   again (hand-made test data on the dev sites isn't touched).
 #
 # Site settings (defaults = ~/container/sitemap-dev, see CLAUDE.md) can be overridden per run:
 #   TEST_WEB=http://... TEST_DBHOST=... TEST_DBPORT=... TEST_DBUSER=... TEST_DBPASS=... TEST_DBNAME=...
@@ -245,8 +248,10 @@ compare() {
     local e
     for f in "$out"/*.txt; do
         b="$(basename "$f")"
-        e="$EXP/$b"
+        e="$EXP/$b"  # most specific wins: expected-j<N>/<round>/, expected-j<N>/, expected/<round>/, expected/
+        [[ -f "$EXP/$round/$b" ]] && e="$EXP/$round/$b"
         [[ -f "$EXP-$NAME/$b" ]] && e="$EXP-$NAME/$b"
+        [[ -f "$EXP-$NAME/$round/$b" ]] && e="$EXP-$NAME/$round/$b"
         if [[ ! -f "$e" ]]; then
             fail "$round: no expected file $b (run with -a once and review it)"
         elif ! diff -u --label "${e#"$(dirname "$EXP")"/}" --label "actual ($NAME, $round)" "$e" "$f" > "$out/diff"; then
