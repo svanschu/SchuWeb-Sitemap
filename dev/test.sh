@@ -28,7 +28,7 @@
 #   TEST_WEBROOT=<path or empty>
 set -euo pipefail
 
-REPO="$(git rev-parse --show-toplevel)"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"  # the core repo, also when run from a plugin repo
 T="$REPO/tests/integration"
 VERSIONS="5,6" ACCEPT=0 KEEP=0 CLEAN_ONLY=0
 

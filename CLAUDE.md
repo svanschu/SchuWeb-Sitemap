@@ -144,6 +144,9 @@ attaches to the containerised Apache and the containers can't be stopped. Same s
 - `dev/release-check.sh X.Y.Z` runs all pre-release checks in one go and stops at the first failure: `dev/qa.sh`,
   `dev/test.sh` (dev stack), build `X.Y.Z-test1`, switch to the install-test stack, `dev/install-test.sh`, JED checker,
   then stops those stacks, starts the dev stack again (if it ran before) and deletes the test zip. It changes no source.
+  From a plugin repo: `../SchuWeb-Sitemap/dev/release-check.sh [-c <core zip>] X.Y.Z` (php -l only, core `dev/test.sh`,
+  install test on top of the core zip, default = last core release). `/schuweb-release all` releases the core and all
+  changed plugins in one run, each with its own version.
 
 ## Verifying changes
 

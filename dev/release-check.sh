@@ -1,38 +1,59 @@
 #!/usr/bin/env bash
-# All pre-release checks of the core package in one run (see CLAUDE.md "Build & release").
+# All pre-release checks of the core package or of a plugin repo in one run (see CLAUDE.md "Build & release").
 #
-# Usage (from the repo root): dev/release-check.sh [-k] X.Y.Z
+# Usage (from the repo root):
+#   dev/release-check.sh [-k] X.Y.Z                                  # core
+#   ../SchuWeb-Sitemap/dev/release-check.sh [-k] [-c <core zip>] X.Y.Z  # plugin repo
 #   -k   keep the test zip in ~/Git/packages/SchuWeb_Sitemap
+#   -c   core package the plugin is installed on (default: the zip of the last core release). In a release of
+#        core + plugins this is the new core zip.
 #
 # Steps, it stops at the first failing one:
-#   1. dev/qa.sh                      static checks (no stack needed)
-#   2. dev/test.sh                    integration test J5 + J6 on the dev stack (started if needed)
-#   3. dev/build.sh X.Y.Z-test1       test package (higher than the last release, Joomla refuses a downgrade)
-#   4. switches to ~/container/sitemap-install-test (same ports as the dev stack) and runs
-#      dev/install-test.sh            fresh install + update from the last release, J4/J5/J6
-#   5. JED checker (~/container/jed-checker) on the test package; errors fail, warnings are printed
+#   1. static checks: dev/qa.sh (core); php -l only for a plugin repo (no PHPStan / PHPCompatibility setup there)
+#   2. dev/test.sh: integration test J5 + J6 on the dev stack (started if needed); for a plugin repo it checks that
+#      the core output is unchanged with the plugin's working tree linked into the dev sites
+#   3. test build X.Y.Z-test1 (higher than the last release, Joomla refuses a downgrade)
+#   4. switches to ~/container/sitemap-install-test (same ports as the dev stack) and runs dev/install-test.sh:
+#      core:   fresh install + update from the last release, J4/J5/J6
+#      plugin: -b <core zip> <test zip> <zip of the plugin's last release>; the install-test sites don't have the
+#              plugin's component, so this checks install, update and that the plugin doesn't break the core
+#   5. JED checker (~/container/jed-checker) on the test zip; errors fail, warnings are printed
 #   6. stops the install-test stack and the JED checker, starts the dev stack again (if it ran before),
 #      deletes the test zip
 # The source isn't changed: __BUMP_VERSION__, changelog.xml and update.xml stay as they are.
 set -euo pipefail
 
 REPO="$(git rev-parse --show-toplevel)"
+CORE="$(cd "$(dirname "$0")/.." && pwd)"
 PKG="$HOME/Git/packages/SchuWeb_Sitemap"
+OLDPKG="$HOME/Dokumente/SchuWebExt/releases/schuweb_sitemap"
 DEV="$HOME/container/sitemap-dev"
 INST="$HOME/container/sitemap-install-test"
 JED="$HOME/container/jed-checker"
-KEEP=0
+KEEP=0 CORE_ZIP=""
 
-while getopts "k" o; do
+usage() { sed -n '2,23p' "$0"; exit 2; }
+while getopts "kc:" o; do
     case $o in
         k) KEEP=1 ;;
-        *) sed -n '2,17p' "$0"; exit 2 ;;
+        c) CORE_ZIP="$(realpath "$OPTARG")" ;;
+        *) usage ;;
     esac
 done
 shift $((OPTIND - 1))
-[[ $# -eq 1 && "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { sed -n '2,17p' "$0"; exit 2; }
+[[ $# -eq 1 && "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || usage
 VER="$1-test1"
 cd "$REPO"
+
+if [[ -f src/pkg_schuweb_sitemap.xml ]]; then
+    MODE=core PREFIX=pkg_schuweb_sitemap
+else
+    MODE=plugin
+    element="$(find src -mindepth 1 -maxdepth 1 -type d -printf '%f\n')"
+    [[ $(wc -w <<< "$element") -eq 1 ]] || { echo "expected one plugin folder in src/, found: $element"; exit 2; }
+    PREFIX="plg_$element"
+fi
+echo "$MODE release check $1 in $REPO"
 
 running() { podman ps --format '{{.Names}}' | grep -q "^$1_php-j5_1\$"; }
 compose() { (cd "$1" && podman-compose "${@:2}" > /dev/null 2>&1); }
@@ -42,6 +63,26 @@ wait_web() {  # wait_web <site url>: until the backend login answers with 200 (w
     echo "not reachable: $1"; return 1
 }
 step() { echo; echo "##### $*"; }
+# release_zip <repo> <zip prefix>: path of the zip of the repo's last release (local, else GitHub release asset)
+release_zip() {
+    local repo=$1 prefix=$2 tag z slug
+    tag="$(git -C "$repo" describe --tags --abbrev=0)"
+    z="$(ls -t "$PKG/${prefix}_${tag}_"*.zip "$OLDPKG/${prefix}_${tag}_"*.zip 2>/dev/null | sed -n 1p || true)"
+    if [[ -z "$z" ]]; then
+        slug="$(git -C "$repo" remote get-url origin | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##')"
+        gh release download "$tag" -R "$slug" -p "${prefix}_${tag}_*.zip" -D "$PKG" --skip-existing >&2 || true
+        z="$(ls -t "$PKG/${prefix}_${tag}_"*.zip 2>/dev/null | sed -n 1p || true)"
+    fi
+    [[ -n "$z" ]] || { echo "no zip of the last release $tag of $(basename "$repo") found" >&2; return 1; }
+    echo "$z"
+}
+
+# zips for the install test (before anything is started)
+if [[ $MODE == plugin ]]; then
+    [[ -n "$CORE_ZIP" ]] || CORE_ZIP="$(release_zip "$CORE" pkg_schuweb_sitemap)"
+    OLD_ZIP="$(release_zip "$REPO" "$PREFIX")"
+    echo "core: $(basename "$CORE_ZIP"), old plugin: $(basename "$OLD_ZIP")"
+fi
 
 dev_before=0
 running sitemap-dev && dev_before=1
@@ -56,17 +97,17 @@ cleanup() {
 trap cleanup EXIT
 
 step "1. static checks"
-dev/qa.sh
+if [[ $MODE == core ]]; then "$CORE/dev/qa.sh"; else "$CORE/dev/qa.sh" lint; fi
 
 step "2. integration test (dev stack)"
 compose "$INST" stop || true
 compose "$DEV" up -d
 wait_web http://localhost:43010 && wait_web http://localhost:43020
-dev/test.sh
+(cd "$CORE" && dev/test.sh)
 
-step "3. test package $VER"
-dev/build.sh "$VER" | grep -E 'WARNING|ALL OK|Error' || true
-zip="$(ls -t "$PKG"/pkg_schuweb_sitemap_"$VER"_*.zip | sed -n 1p)"
+step "3. test build $VER"
+"$CORE/dev/build.sh" "$VER" | grep -E 'WARNING|ALL OK|Error' || true
+zip="$(ls -t "$PKG/${PREFIX}_${VER}_"*.zip 2>/dev/null | sed -n 1p || true)"
 [[ -f "$zip" ]] || { echo "build failed, no zip"; exit 1; }
 echo "$zip"
 
@@ -74,11 +115,15 @@ step "4. install and update test"
 compose "$DEV" stop
 compose "$INST" up -d
 wait_web http://localhost:43000 && wait_web http://localhost:43010 && wait_web http://localhost:43020
-dev/install-test.sh "$zip"
+if [[ $MODE == core ]]; then
+    "$CORE/dev/install-test.sh" "$zip"
+else
+    "$CORE/dev/install-test.sh" -b "$CORE_ZIP" "$zip" "$OLD_ZIP"
+fi
 
 step "5. JED checker"
 compose "$JED" up -d
 wait_web http://localhost:43100
 "$JED/check.sh" "$zip"
 
-echo; echo "ALL RELEASE CHECKS PASSED for $1"
+echo; echo "ALL RELEASE CHECKS PASSED for $(basename "$REPO") $1"
