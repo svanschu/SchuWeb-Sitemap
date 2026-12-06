@@ -63,6 +63,13 @@ for z in "$NEW" "$OLD" "${BASE[@]}"; do [[ -f "$z" ]] || { echo "not found: $z";
 echo "new: $(basename "$NEW")"
 echo "old: $(basename "$OLD")"
 for z in "${BASE[@]}"; do echo "base: $(basename "$z")"; done
+# Joomla refuses a downgrade, so the update round needs a higher version (e.g. X.Y.Z-test1, not 0.0.0)
+zipver() { unzip -p "$1" '*.xml' 2>/dev/null | grep -oE '<version>[^<]+' | sed -n 1p | cut -d'>' -f2; }
+if ! php -r 'exit(version_compare($argv[1], $argv[2], ">") ? 0 : 1);' "$(zipver "$NEW")" "$(zipver "$OLD")"; then
+    echo "new version $(zipver "$NEW") is not higher than old version $(zipver "$OLD"): Joomla refuses the update"
+    echo "build the test package with a higher version, e.g. dev/build.sh X.Y.Z-test1"
+    exit 2
+fi
 
 work="$(mktemp -d)"
 if [[ $KEEP -eq 1 ]]; then echo "work folder: $work"; else trap 'rm -rf "$work"' EXIT; fi
@@ -190,10 +197,13 @@ save_form() {  # save_form <id> [name=value ...]: posts the saved edit page with
     check_page "$work/j$J.save.html" "sitemap save"
 }
 
-write_xml() {  # write_xml <id>: the three toolbar tasks
-    local t
+write_xml() {  # write_xml <id>: the three toolbar tasks, posted with the form token of the list like the toolbar
+    local t tok
+    tok="$(http "$WEB/administrator/index.php?option=com_schuweb_sitemap&view=sitemaps" | token)"
+    [[ -n "$tok" ]] || { fail "no form token in the sitemap list"; return 0; }
     for t in createxml createxmlnews createxmlimages; do
-        http -o "$work/j$J.task.html" "$WEB/administrator/index.php?option=com_schuweb_sitemap&task=sitemaps.$t&cid[]=$1"
+        http -o "$work/j$J.task.html" -d "task=sitemaps.$t&cid[]=$1&$tok=1" \
+            "$WEB/administrator/index.php?option=com_schuweb_sitemap&view=sitemaps"
         check_page "$work/j$J.task.html" "toolbar task $t"
     done
 }
@@ -290,6 +300,8 @@ for v in "${VLIST[@]}"; do
             check_page "$work/j$J.front.html" "HTML sitemap (guest)"
             grep -q '<title>Install Test' "$work/j$J.front.html" || fail "HTML sitemap: page title is not the sitemap title"
 
+            # files written before (e.g. by saving the form) are older than $start: this checks the toolbar
+            sleep 1; start=$(date +%s)
             write_xml "$id"
             for f in sitemap.xml sitemap_news.xml sitemap_images.xml; do
                 if [[ ! -f "$ROOT/$f" || $(stat -c %Y "$ROOT/$f") -lt $start ]]; then fail "$f not written"; continue; fi
