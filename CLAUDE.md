@@ -19,7 +19,7 @@ builder.xml      Phing build (creates package zip)
 update.xml       Joomla update server feed (one <update> per Joomla major: 6, 5, 4)
 changelog.xml    Joomla changelog feed (<fix>/<addition>/<change>/<remove>/<note>)
 dev/             container dev setup script, build.sh, qa.sh (static checks), test.sh (integration test),
-                 install-test.sh (install + update test of a built zip)
+                 install-test.sh (install + update test of a built zip), release-check.sh (all of them in one run)
 tests/integration/   fixture.sql, cleanup.sql, normalize.php, expected/ (integration test data)
 .github/workflows/qa.yml   GitHub Actions: runs dev/qa.sh on push/PR
 ```
@@ -126,7 +126,9 @@ attaches to the containerised Apache and the containers can't be stopped. Same s
   (`dev/build/Containerfile`, PHP 8.3 CLI, pinned Phing version, image `localhost/schuweb-phing:<ver>` built on first use).
   It also works for the plugin repos: `../SchuWeb-Sitemap/dev/build.sh X.Y.Z` from inside a plugin repo.
   Output: `~/Git/packages/SchuWeb_Sitemap/pkg_schuweb_sitemap_X.Y.Z_<YYYYMMDD>.zip`.
-  It warns if `__BUMP_VERSION__` is still present. `0.0.0` is fine for test builds; delete the zip afterwards.
+  It warns if `__BUMP_VERSION__` is still present. Test builds: `X.Y.Z-test1` (an update test needs a version
+  higher than the last release, Joomla refuses a downgrade; `0.0.0` only works for a fresh install). Delete the zip
+  afterwards.
 - Branches: development on `next`, releases merged to `main` (tag `X.Y.Z`). The update feeds are served from `main`.
 - Before building: replace all `__BUMP_VERSION__` with `X.Y.Z` (`grep -rn __BUMP_VERSION__ src`).
 - Release commit ("update update.xml and changelog for X.Y.Z"):
@@ -139,6 +141,9 @@ attaches to the containerised Apache and the containers can't be stopped. Same s
   for a plugin repo: `-b <core zip> <new plugin zip> <old plugin zip>`). Per Joomla version it does a fresh install
   with `dev/test.sh`, then installs the old zip, creates a sitemap through the edit form, updates to the new zip and
   checks the stored data, edit form, HTML sitemap, XML files, `dev/test.sh` and the logs. `-k` keeps the saved pages.
+- `dev/release-check.sh X.Y.Z` runs all pre-release checks in one go and stops at the first failure: `dev/qa.sh`,
+  `dev/test.sh` (dev stack), build `X.Y.Z-test1`, switch to the install-test stack, `dev/install-test.sh`, JED checker,
+  then stops those stacks, starts the dev stack again (if it ran before) and deletes the test zip. It changes no source.
 
 ## Verifying changes
 
