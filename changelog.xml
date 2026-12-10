@@ -2,6 +2,47 @@
     <changelog>
         <element>com_schuweb_sitemap</element>
         <type>component</type>
+        <version>5.3.3</version>
+        <fix>
+            <item>fix URLs of language specific home pages in the XML sitemap (#154)</item>
+            <item>fix duplicate URLs never removed from the XML sitemap</item>
+            <item>fix duplicate URLs of menu item aliases in the XML sitemap (#162)</item>
+            <item>fix external menu URLs added to the XML sitemap</item>
+            <item>fix feed links of URL menu items in the XML sitemap (#159)</item>
+            <item>fix relative and own domain URL menu items missing in the XML sitemap (#158)</item>
+            <item>fix double escaped ampersands in URLs of the XML sitemap</item>
+            <item>fix images of gallery plugins never added to the image sitemap</item>
+            <item>fix URLs without images listed in the image sitemap</item>
+            <item>fix invalid news and image sitemap for control characters in titles (#166)</item>
+            <item>fix newsfeeds listed in the news sitemap (#167)</item>
+            <item>fix non-public articles listed in the XML sitemap (security)</item>
+            <item>fix unpublished and non-public newsfeeds listed in the sitemap (security)</item>
+            <item>fix missing form token check in the backend tasks that write the XML files (security)</item>
+            <item>fix unchecked sort parameters in the HTML sitemap (security)</item>
+            <item>fix menu items to articles the visitor can't open shown in the HTML sitemap (#168)</item>
+            <item>fix page title and heading of the HTML sitemap without its own menu item (#170)</item>
+            <item>fix sitemap plugins not enabled after a fresh install (#169)</item>
+            <item>fix warnings and invalid URLs for article menu items without a valid article (#155)</item>
+            <item>fix 'Undefined array key 0' warning when saving a sitemap (#161)</item>
+            <item>fix 'Only variables should be passed by reference' notice of the task plugin on Joomla 4 (#160)</item>
+            <item>fix deprecation messages on PHP 8.4 (#153)</item>
+            <item>fix deprecated application property input (#171)</item>
+        </fix>
+        <addition>
+        </addition>
+        <change>
+            <item>link newsfeeds to their Joomla page instead of the external feed URL</item>
+            <item>log the sitemap ID in the scheduler task</item>
+        </change>
+        <remove>
+        </remove>
+        <note>
+            <item>requires PHP 8.1 or newer</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_schuweb_sitemap</element>
+        <type>component</type>
         <version>5.3.2</version>
         <fix>
             <item>fix deprecated defined('_JPATH_PLATFORM')</item>
