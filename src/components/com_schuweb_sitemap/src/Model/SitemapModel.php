@@ -418,7 +418,7 @@ class SitemapModel extends ItemModel
      *
      * @return  ?string  The absolute URL, or null if the link points to another site or is no web link
      *
-     * @since   __BUMP_VERSION__
+     * @since   5.3.3
      */
     private function getLocalAbsoluteUrl(string $link): ?string
     {
@@ -456,7 +456,7 @@ class SitemapModel extends ItemModel
      *
      * @return  bool
      *
-     * @since   __BUMP_VERSION__
+     * @since   5.3.3
      */
     private function isFeedLink(string $link): bool
     {

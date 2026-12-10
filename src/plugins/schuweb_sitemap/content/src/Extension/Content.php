@@ -590,7 +590,7 @@ class Content extends CMSPlugin implements SubscriberInterface
      *
      * @return  bool
      *
-     * @since   __BUMP_VERSION__
+     * @since   5.3.3
      */
     private function isArticleVisible(?object $row, array $groups): bool
     {
@@ -608,7 +608,7 @@ class Content extends CMSPlugin implements SubscriberInterface
      *
      * @return  bool
      *
-     * @since   __BUMP_VERSION__
+     * @since   5.3.3
      */
     private function isArticlePublished(?object $row): bool
     {

@@ -33,7 +33,7 @@ class HtmlView extends BaseHtmlView
      * Form with the list filters. Public, because the searchtools layout reads it.
      *
      * @var    \Joomla\CMS\Form\Form|null
-     * @since  __BUMP_VERSION__
+     * @since  5.3.3
      */
     public $filterForm;
 

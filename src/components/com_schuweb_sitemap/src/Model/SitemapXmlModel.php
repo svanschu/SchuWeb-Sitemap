@@ -369,7 +369,7 @@ class SitemapXmlModel extends BaseDatabaseModel
      *
      * @return  string
      *
-     * @since   __BUMP_VERSION__
+     * @since   5.3.3
      */
     private function xmlText(?string $text): string
     {

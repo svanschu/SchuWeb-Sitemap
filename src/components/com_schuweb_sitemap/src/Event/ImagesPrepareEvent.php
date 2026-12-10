@@ -20,7 +20,7 @@ use Joomla\CMS\Event\Result\ResultTypeArrayAware;
  * This class gives a concrete implementation of the AbstractEvent class.
  *
  * @see    \Joomla\CMS\Event\AbstractEvent
- * @since  __BUMP_VERSION__
+ * @since  5.3.3
  */
 class ImagesPrepareEvent extends AbstractEvent implements ResultAwareInterface
 {
@@ -32,7 +32,7 @@ class ImagesPrepareEvent extends AbstractEvent implements ResultAwareInterface
      *
      * @return  string
      *
-     * @since  __BUMP_VERSION__
+     * @since  5.3.3
      */
     public function getText(): string
     {
