@@ -201,7 +201,7 @@ check_files() {
             if ! xmllint --noout "$out/$f" 2>"$out/$f.err"; then
                 fail "$round: $f is not well-formed:"; sed 's/^/    /' "$out/$f.err" | head -5; continue
             fi
-            locs="$(grep -oE '<loc>[^<]*' "$out/$f" | sed 's/<loc>//')"
+            locs="$(grep -oE '<loc>[^<]*' "$out/$f" | sed 's/<loc>//' || true)"  # an empty file must not end the script
             dups="$(echo "$locs" | grep . | sort | uniq -d || true)"
             rel="$(echo "$locs" | grep . | grep -vE '^https?://[^/]+' || true)"
             [[ -n "$dups" ]] && fail "$round: $f has duplicate URLs:" && echo "$dups" | sed 's/^/    /'
