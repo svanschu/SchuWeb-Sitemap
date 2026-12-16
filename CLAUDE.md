@@ -129,7 +129,13 @@ attaches to the containerised Apache and the containers can't be stopped. Same s
   It warns if `__BUMP_VERSION__` is still present. Test builds: `X.Y.Z-test1` (an update test needs a version
   higher than the last release, Joomla refuses a downgrade; `0.0.0` only works for a fresh install). Delete the zip
   afterwards.
-- Branches: development on `next`, releases merged to `main` (tag `X.Y.Z`). The update feeds are served from `main`.
+- Branches: no `next` branch. Each change gets its own branch off `main` (`feature/<topic>`, `fix/<topic>`), a PR
+  (`gh pr create`, QA runs in Actions) and is then fast-forwarded into `main`: if `main` moved, `git rebase -S main`
+  and force-push the branch; then `git push origin <branch>:main` (admin bypass of the protection, GitHub marks the PR
+  merged) and delete the branch. Don't use the GitHub merge buttons: rebase merge drops the GPG signatures, the others
+  add merge/squash commits. `main` is protected (PR required, linear history); same workflow in the plugin repos.
+  Releases: branch `release/X.Y.Z`, tag `X.Y.Z` on its head, fast-forward into `main` only after the GitHub release
+  is published, because the update feeds are served from `main`. `master` is legacy, leave it alone.
 - Before building: replace all `__BUMP_VERSION__` with `X.Y.Z` (`grep -rn __BUMP_VERSION__ src`).
 - Release commit ("update update.xml and changelog for X.Y.Z"):
   - `changelog.xml`: new `<changelog>` block at the top.
