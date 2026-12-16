@@ -179,7 +179,9 @@ Integration test: `dev/test.sh` (needs the running dev stack, J5 and J6; runs fr
   Ids 9100-9199 (Weblinks 9100-9119, Kunena 9120-, DPCalendar 9140-, Zoo 9160-, Ignite 9180-). The fixture creates
   its own component content and removes it again; the hand-made CLAUDE TEST data on the dev sites is not touched.
   A known difference of one round goes into `expected[-j<N>]/<round>/` (`webcron`/`backend`, e.g. Kunena and Ignite
-  routers build other menu item paths in the backend), with a `README.md` saying why. Files (e.g. Ignite originals)
+  routers build other menu item paths in the backend), with a `README.md` saying why. A difference that depends on the
+  component version (not on Joomla) goes into `expected-<variant>/`, selected by a `VARIANT_SQL` query in `test.conf`
+  (Ignite: `ig5` / `ig6`). Files (e.g. Ignite originals)
   live in `tests/integration/webroot/`, are copied into the web root and removed via `WEBROOT_CLEAN` in `test.conf`.
   `-a` also compares the backend round with the written files: check it for such differences.
 - **Every bug fix in the sitemap output gets a case in `fixture.sql`** (comment: what it guards) and the reviewed

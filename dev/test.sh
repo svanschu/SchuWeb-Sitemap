@@ -30,6 +30,9 @@
 #   plugin's sitemaps are checked and compared, with expected/ (expected-j<N>/<file> wins for that Joomla version,
 #   expected[-j<N>]/<round>/<file> for one round, webcron or backend). Every override is a known difference: say why
 #   in a README.md in expected[-j<N>]/.
+#   A difference that depends on the installed component version, not on Joomla: test.conf sets VARIANT_SQL, a query
+#   (#__ allowed) that returns the variant name, e.g. ig6. Then expected-<variant>/[<round>/]<file> wins over expected/,
+#   expected-j<N>/ still wins over both. -a writes into expected-<variant>/ if that folder exists.
 #   Files: tests/integration/webroot/ is copied into the web root before the fixture is applied (e.g. images);
 #   test.conf lists in WEBROOT_CLEAN the paths (relative to the web root) that are removed again, also files the
 #   component creates from them. Needs the web root on the host (TEST_WEBROOT).
@@ -68,7 +71,7 @@ while getopts "v:akcp:" o; do
 done
 
 # fixture sets: the core one always, the plugin's on top with -p
-FIX_CLEAN=("$T/cleanup.sql") FIX_APPLY=("$T/fixture.sql") EXP="$T/expected" REQUIRES="" WEBROOT_CLEAN=() P=""
+FIX_CLEAN=("$T/cleanup.sql") FIX_APPLY=("$T/fixture.sql") EXP="$T/expected" REQUIRES="" WEBROOT_CLEAN=() P="" VARIANT_SQL="" VARIANT=""
 if [[ -n "$PLUGIN" ]]; then
     P="$PLUGIN/tests/integration"
     [[ -f "$P/test.conf" ]] || { echo "no $P/test.conf"; exit 2; }
@@ -258,16 +261,24 @@ check_headings() {
 compare() {
     local round=$1 f b
     if [[ $ACCEPT -eq 1 && $round == webcron ]]; then
-        mkdir -p "$EXP"
-        cp "$out"/*.txt "$EXP/"
-        echo "  $round: expected files written to $EXP - review them with git diff"
+        local dest="$EXP"
+        [[ -n "$VARIANT" && -d "$EXP-$VARIANT" ]] && dest="$EXP-$VARIANT"
+        mkdir -p "$dest"
+        cp "$out"/*.txt "$dest/"
+        echo "  $round: expected files written to $dest - review them with git diff"
         return
     fi
     local e
     for f in "$out"/*.txt; do
         b="$(basename "$f")"
-        e="$EXP/$b"  # most specific wins: expected-j<N>/<round>/, expected-j<N>/, expected/<round>/, expected/
+        # most specific wins: expected-j<N>/<round>/, expected-j<N>/, expected-<variant>/<round>/, expected-<variant>/,
+        # expected/<round>/, expected/
+        e="$EXP/$b"
         [[ -f "$EXP/$round/$b" ]] && e="$EXP/$round/$b"
+        if [[ -n "$VARIANT" ]]; then
+            [[ -f "$EXP-$VARIANT/$b" ]] && e="$EXP-$VARIANT/$b"
+            [[ -f "$EXP-$VARIANT/$round/$b" ]] && e="$EXP-$VARIANT/$round/$b"
+        fi
         [[ -f "$EXP-$NAME/$b" ]] && e="$EXP-$NAME/$b"
         [[ -f "$EXP-$NAME/$round/$b" ]] && e="$EXP-$NAME/$round/$b"
         if [[ ! -f "$e" ]]; then
@@ -319,6 +330,11 @@ for v in "${VLIST[@]}"; do
     ADMIN_HASH="$(php -r 'echo password_hash($argv[1], PASSWORD_BCRYPT);' "$ADMIN_PASS")"
     if [[ -n "$REQUIRES" && -z "$(db -e "SELECT 1 FROM ${PREFIX}extensions WHERE type = 'component' AND element = '$REQUIRES' AND enabled = 1")" ]]; then
         echo "  $REQUIRES not installed, skipped"; continue
+    fi
+    VARIANT=""
+    if [[ -n "$VARIANT_SQL" ]]; then
+        VARIANT="$(db -e "$(sed "s/#__/$PREFIX/g" <<< "$VARIANT_SQL")")"
+        echo "  expected variant: ${VARIANT:-none}"
     fi
     webroot_files copy || continue
     sql_file "${FIX_CLEAN[@]}" "${FIX_APPLY[@]}"
