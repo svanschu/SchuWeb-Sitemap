@@ -1,0 +1,57 @@
+{
+    "_comment": [
+        "Third-party software the extensions depend on, checked weekly by .github/workflows/deps-watch.yml.",
+        "known  = the release (series) the extension was last adapted / tested against.",
+        "notify = which change opens an issue: major (7.x), minor (6.3) or patch (6.2.3).",
+        "After adapting to a new release: raise 'known' and close the issue.",
+        "source types: github (releases of a repo), updatexml (Joomla update feed), html (regex on a page, first match)."
+    ],
+    "deps": [
+        {
+            "name": "Joomla",
+            "affects": "all extensions",
+            "source": { "type": "github", "repo": "joomla/joomla-cms" },
+            "known": "6.2",
+            "notify": "minor"
+        },
+        {
+            "name": "Ignite Gallery",
+            "affects": "SchuWeb-Sitemap-Ignite-Gallery",
+            "source": { "type": "updatexml", "url": "https://www.ignitegallery.com/update/xml/component-update44.xml" },
+            "changelog": "https://www.ignitegallery.com/documentation/changelog",
+            "known": "6.0",
+            "notify": "minor"
+        },
+        {
+            "name": "DPCalendar",
+            "affects": "SchuWeb-Sitemap-DPCalendar",
+            "source": { "type": "updatexml", "url": "https://cdn.digital-peak.com/update/stream.php?id=4" },
+            "changelog": "https://joomla.digital-peak.com/documentation/dpcalendar/changelog",
+            "known": "11",
+            "notify": "major"
+        },
+        {
+            "name": "Kunena",
+            "affects": "SchuWeb-Sitemap-Kunena",
+            "source": { "type": "github", "repo": "Kunena/Kunena-Forum" },
+            "known": "7.1",
+            "notify": "minor"
+        },
+        {
+            "name": "Weblinks",
+            "affects": "SchuWeb-Sitemap-Weblinks",
+            "source": { "type": "updatexml", "url": "https://raw.githubusercontent.com/joomla-extensions/weblinks/master/manifest.xml" },
+            "changelog": "https://github.com/joomla-extensions/weblinks/releases",
+            "known": "5.2",
+            "notify": "minor"
+        },
+        {
+            "name": "Zoo",
+            "affects": "SchuWeb-Sitemap-Zoo",
+            "source": { "type": "html", "url": "https://yootheme.com/zoo/changelog", "pattern": "<h2[^>]*>\\s*(\\d+\\.\\d+\\.\\d+)" },
+            "changelog": "https://yootheme.com/zoo/changelog",
+            "known": "4.1",
+            "notify": "minor"
+        }
+    ]
+}

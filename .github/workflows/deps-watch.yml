@@ -1,0 +1,29 @@
+name: Dependency watch
+
+# Weekly check for new releases of Joomla and the components the sitemap plugins integrate
+# (dev/deps-watch.json). A new release opens an issue labelled "dependency", assigned to the
+# repository owner, so GitHub sends a mail. A source that can't be read fails the run (also mailed).
+on:
+  schedule:
+    - cron: '17 5 * * 1'   # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: none
+      - run: php dev/deps-watch.php --issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEPS_ASSIGNEE: ${{ github.repository_owner }}

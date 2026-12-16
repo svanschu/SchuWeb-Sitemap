@@ -22,6 +22,7 @@ dev/             container dev setup script, build.sh, qa.sh (static checks), te
                  install-test.sh (install + update test of a built zip), release-check.sh (all of them in one run)
 tests/integration/   fixture.sql, cleanup.sql, normalize.php, expected/ (integration test data)
 .github/workflows/qa.yml   GitHub Actions: runs dev/qa.sh on push/PR
+.github/workflows/deps-watch.yml   weekly check for new releases of Joomla and the integrated components
 ```
 
 Namespaces: component `SchuWeb\Component\Sitemap\{Site,Administrator}`, plugins `SchuWeb\Plugin\SchuWeb_Sitemap\<Name>`.
@@ -155,6 +156,14 @@ attaches to the containerised Apache and the containers can't be stopped. Same s
   From a plugin repo: `../SchuWeb-Sitemap/dev/release-check.sh [-c <core zip>] X.Y.Z` (full `dev/qa.sh`, core
   `dev/test.sh`, install test on top of the core zip, default = last core release). `/schuweb-release all` releases the core and all
   changed plugins in one run, each with its own version.
+
+## Dependency watch
+
+`dev/deps-watch.php` (config `dev/deps-watch.json`) checks the release feeds of Joomla, Ignite Gallery, DPCalendar,
+Kunena, Weblinks and Zoo. Weekly in Actions (`deps-watch.yml`): a release newer than `known` (at the `notify` level)
+opens an issue "Dependency: <name> <series>" (label `dependency`, assigned to the owner, so GitHub mails it); an issue
+with the same title is never opened twice. An unreadable source fails the run. Run it locally with
+`php dev/deps-watch.php`. After adapting a plugin to a new release: raise `known` in the JSON and close the issue.
 
 ## Verifying changes
 
