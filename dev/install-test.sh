@@ -196,6 +196,22 @@ check_refused() {
     grep -qE 'Joomla!? (version )?5\.0|5\.0' <(grep -oE '"(warning|error|danger)":\[[^]]*\]' "$f") || fail "no message about the minimum Joomla version"
 }
 
+# The package has the update site of version 4 as well, like sites that came from there on Joomla 4 (#172)
+OLD_FEED=https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap/master/update/schuweb_sitemap.xml
+add_old_update_site() {
+    db -e "INSERT INTO ${PRE}update_sites (name, type, location, enabled, last_check_timestamp, extra_query)
+            VALUES ('SchuWeb Sitemap Update Site', 'extension', '$OLD_FEED', 1, 0, '');
+        INSERT INTO ${PRE}update_sites_extensions (update_site_id, extension_id)
+            SELECT LAST_INSERT_ID(), extension_id FROM ${PRE}extensions WHERE element = 'pkg_schuweb_sitemap'"
+}
+check_update_sites() {  # only the current update site is left
+    local sites
+    sites="$(db -e "SELECT TRIM(s.location) FROM ${PRE}update_sites s JOIN ${PRE}update_sites_extensions x USING (update_site_id)
+        JOIN ${PRE}extensions e USING (extension_id) WHERE e.element = 'pkg_schuweb_sitemap'")"
+    if [[ "$sites" == */SchuWeb-Sitemap/main/update.xml && $(wc -l <<< "$sites") -eq 1 ]]; then ok "only the current update site"
+    else fail "update sites of the package:"; echo "$sites" | sed 's/^/    /'; fi
+}
+
 # run_test [-k]: dev/test.sh on this site
 run_test() {
     local out="$work/j$J.test.txt"
@@ -303,10 +319,12 @@ for v in "${VLIST[@]}"; do
             sitemap_row "$id" > "$work/row.before"
             db -e "SELECT element, enabled, params FROM ${PRE}extensions WHERE folder = 'schuweb_sitemap'" > "$work/plg.before"
             db -e "SELECT COUNT(*) FROM ${PRE}schuweb_sitemap" > "$work/count.before"
+            [[ ${#BASE[@]} -gt 0 ]] || add_old_update_site
             start=$(date +%s); sleep 1
 
             install "$NEW"
             expect_version "$NEW"
+            [[ ${#BASE[@]} -gt 0 ]] || check_update_sites
             sitemap_row "$id" | diff "$work/row.before" - > /dev/null && ok "sitemap row unchanged" || fail "sitemap row changed by the update"
             db -e "SELECT element, enabled, params FROM ${PRE}extensions WHERE folder = 'schuweb_sitemap'" \
                 | diff "$work/plg.before" - > /dev/null && ok "plugin state and params unchanged" || fail "plugin state or params changed by the update"

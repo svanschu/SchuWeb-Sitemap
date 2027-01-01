@@ -59,6 +59,10 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
         if ($type == "update")
             $this->upgradeJ3J4();
 
+        if ($type !== 'uninstall') {
+            $this->removeOldUpdateSites();
+        }
+
         if ($type != "install") {
             return;
         }
@@ -158,6 +162,52 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
         }
 
         $this->printError($errMessages);
+    }
+
+    /**
+     * Remove the update sites of former versions. Joomla keeps them next to the current one, and its
+     * pre-update check then reports the outdated entries found there.
+     *
+     * @return  void
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function removeOldUpdateSites(): void
+    {
+        $base    = 'https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap/master/';
+        $old     = [$base . 'update/schuweb_sitemap.xml', $base . 'xmap-update.xml'];
+        $element = 'pkg_schuweb_sitemap';
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('s.update_site_id'))
+            ->from($db->quoteName('#__update_sites', 's'))
+            ->join(
+                'INNER',
+                $db->quoteName('#__update_sites_extensions', 'x'),
+                $db->quoteName('x.update_site_id') . ' = ' . $db->quoteName('s.update_site_id')
+            )
+            ->join(
+                'INNER',
+                $db->quoteName('#__extensions', 'e'),
+                $db->quoteName('e.extension_id') . ' = ' . $db->quoteName('x.extension_id')
+            )
+            ->where($db->quoteName('e.element') . ' = :element')
+            ->where('TRIM(' . $db->quoteName('s.location') . ') IN (' . implode(',', $db->quote($old)) . ')')
+            ->bind(':element', $element);
+
+        $ids = array_map('intval', $db->setQuery($query)->loadColumn());
+
+        if (!$ids) {
+            return;
+        }
+
+        foreach (['#__updates', '#__update_sites_extensions', '#__update_sites'] as $table) {
+            $query = $db->getQuery(true)
+                ->delete($db->quoteName($table))
+                ->whereIn($db->quoteName('update_site_id'), $ids);
+            $db->setQuery($query)->execute();
+        }
     }
 
     private function printError($messages)
