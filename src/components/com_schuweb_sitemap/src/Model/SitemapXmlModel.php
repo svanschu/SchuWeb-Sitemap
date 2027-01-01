@@ -444,6 +444,11 @@ class SitemapXmlModel extends BaseDatabaseModel
             $node->htmllink = RouteHelper::link($node->link, false, (int) ($node->secure ?? 0), true);
         }
 
+        // Search engines ignore the anchor: /page#a and /page#b are the same page
+        if (isset($node->htmllink)) {
+            $node->htmllink = explode('#', $node->htmllink, 2)[0];
+        }
+
         $diff = -1;
         if ($newssitemap && isset($node->modified)) {
             $oldest   = date_add(date_create(), date_interval_create_from_date_string('-2 days'));

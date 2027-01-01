@@ -319,10 +319,16 @@ class SitemapModel extends ItemModel
                         // Feeds are no HTML pages and don't belong into a XML sitemap
                         $excludeExternal = true;
                     } else if ((strpos($item->link, 'index.php?') === 0) && (strpos($item->link, 'Itemid=') === false)) {
-                        // If this is an internal Joomla link, ensure the Itemid is set.
-                        $node->htmllink = "{$node->htmllink}&Itemid={$node->id}";
+                        // If this is an internal Joomla link, ensure the Itemid is set (in front of an anchor).
+                        [$url, $anchor] = explode('#', $node->htmllink, 2) + [1 => null];
+                        $node->htmllink = "{$url}&Itemid={$node->id}" . ($anchor === null ? '' : '#' . $anchor);
                     } else if (strpos($item->link, '#') === 0) {
-                        $node->htmllink = "index.php?{$node->htmllink}";
+                        if ($this->xmlsitemap) {
+                            // An anchor on the current page has no URL of its own
+                            $excludeExternal = true;
+                        } else {
+                            $node->htmllink = "index.php?{$node->htmllink}";
+                        }
                     } else if ($this->xmlsitemap) {
                         // Relative and own domain links are pages of this site, foreign domains are left out
                         $localUrl = $this->getLocalAbsoluteUrl((string) $item->link);

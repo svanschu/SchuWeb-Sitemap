@@ -14,5 +14,9 @@ SW Newsfeeds -> /index.php/sw-newsfeeds
   SW Feed Registered -> /index.php/sw-newsfeeds/sw-feed-registered
 SW Root Relative URL -> /sw-root-relative.html
 SW Alias Target -> /index.php/sw-alias-target
+SW Anchor One -> /sw-anchor-page.html#one
+SW Anchor Two -> /sw-anchor-page.html#two
+SW Internal Anchor -> /index.php/component/users?view=login&sw=2&Itemid=9023#part
+SW Only Anchor -> /index.php/sw-sitemap-menu-item#sw-top
 SW Hidden -> /sw-hidden.html
   SW Child Of Hidden -> /sw-child-of-hidden.html

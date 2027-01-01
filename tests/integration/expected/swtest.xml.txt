@@ -7,5 +7,7 @@
 {BASE}/index.php/sw-newsfeeds/sw-feed-public | changefreq=weekly | priority=0.5
 {BASE}/sw-root-relative.html | changefreq=weekly | priority=0.5
 {BASE}/index.php/sw-alias-target | changefreq=weekly | priority=0.5
+{BASE}/sw-anchor-page.html | changefreq=weekly | priority=0.5
+{BASE}/index.php/component/users?view=login&sw=2&Itemid=9023 | changefreq=weekly | priority=0.5
 {BASE}/sw-hidden.html | changefreq=weekly | priority=0.5
 {BASE}/sw-child-of-hidden.html | changefreq=weekly | priority=0.5

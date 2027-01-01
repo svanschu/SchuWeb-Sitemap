@@ -192,6 +192,22 @@ VALUES
      (SELECT extension_id FROM #__extensions WHERE type = 'component' AND element = 'com_schuweb_sitemap'),
      0, 1, '', '{"show_page_heading":"1","page_heading":"SW Own Heading"}', @m + 40, @m + 41, 0, '*', 0),
 
+    -- two anchors of the same page: one URL without the anchor in the XML (#142)
+    (9021, 'swtest', 'SW Anchor One', 'sw-anchor-one', 'sw-anchor-one',
+     '/sw-anchor-page.html#one', 'url', 1, 1, 1, 0,
+     0, 1, '', '{}', @m + 42, @m + 43, 0, '*', 0),
+    (9022, 'swtest', 'SW Anchor Two', 'sw-anchor-two', 'sw-anchor-two',
+     '/sw-anchor-page.html#two', 'url', 1, 1, 1, 0,
+     0, 1, '', '{}', @m + 44, @m + 45, 0, '*', 0),
+    -- internal link with an anchor: the Itemid goes in front of the anchor, no anchor in the XML (#142)
+    (9023, 'swtest', 'SW Internal Anchor', 'sw-internal-anchor', 'sw-internal-anchor',
+     'index.php?option=com_users&view=login&sw=2#part', 'url', 1, 1, 1, 0,
+     0, 1, '', '{}', @m + 46, @m + 47, 0, '*', 0),
+    -- XML: no (anchor on the current page) (#142)
+    (9024, 'swtest', 'SW Only Anchor', 'sw-only-anchor', 'sw-only-anchor',
+     '#sw-top', 'url', 1, 1, 1, 0,
+     0, 1, '', '{}', @m + 48, @m + 49, 0, '*', 0),
+
     -- hidden in the menu: 9000 (default options) lists it in the XML only, 9001 in the HTML only (#156)
     (9027, 'swtest', 'SW Hidden', 'sw-hidden', 'sw-hidden',
      '/sw-hidden.html', 'url', 1, 1, 1, 0,
