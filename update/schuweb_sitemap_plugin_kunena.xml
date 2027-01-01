@@ -3,8 +3,76 @@
     <update>
         <name>SchuWeb Sitemap - Kunena Plugin</name>
         <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_kunena</element>
+        <element>kunena</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.2</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Kunena Plugin 5.2.2">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Kunena/releases/download/5.2.2/plg_kunena_5.2.2_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>4e4b78554bbdb5a17dcd0dede2cb8f630d68c5b66d876197d99039f874711ee4accd3fc16bb4332ad2dd5bbd9c195cf63d5472f030d72424f04418cf8b8c0b1f</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="6"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Kunena Plugin</name>
+        <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>kunena</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.2</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Kunena Plugin 5.2.2">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Kunena/releases/download/5.2.2/plg_kunena_5.2.2_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>4e4b78554bbdb5a17dcd0dede2cb8f630d68c5b66d876197d99039f874711ee4accd3fc16bb4332ad2dd5bbd9c195cf63d5472f030d72424f04418cf8b8c0b1f</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="5"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Kunena Plugin</name>
+        <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>kunena</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.2</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Kunena Plugin 5.2.2">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Kunena/releases/download/5.2.2/plg_kunena_5.2.2_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>4e4b78554bbdb5a17dcd0dede2cb8f630d68c5b66d876197d99039f874711ee4accd3fc16bb4332ad2dd5bbd9c195cf63d5472f030d72424f04418cf8b8c0b1f</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="4"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Kunena Plugin</name>
+        <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>kunena</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.1.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Kunena Plugin 5.1.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-1-0</infourl>
@@ -22,8 +90,10 @@
     <update>
         <name>SchuWeb Sitemap - Kunena Plugin</name>
         <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_kunena</element>
+        <element>kunena</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.1.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Kunena Plugin 5.1.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-1-0</infourl>
@@ -41,8 +111,10 @@
     <update>
         <name>SchuWeb Sitemap - Kunena Plugin</name>
         <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_kunena</element>
+        <element>kunena</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.0.1</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Kunena Plugin 5.0.1">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-0-0</infourl>
@@ -60,8 +132,10 @@
     <update>
         <name>SchuWeb Sitemap - Kunena Plugin</name>
         <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_kunena</element>
+        <element>kunena</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.0.1</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Kunena Plugin 5.0.1">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-0-0</infourl>
@@ -79,8 +153,10 @@
     <update>
         <name>SchuWeb Sitemap - Kunena Plugin</name>
         <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_kunena</element>
+        <element>kunena</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.0.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Kunena Plugin 5.0.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-0-0</infourl>
@@ -98,8 +174,10 @@
     <update>
         <name>SchuWeb Sitemap - Kunena Plugin</name>
         <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_kunena</element>
+        <element>kunena</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.0.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Kunena/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Kunena Plugin 5.0.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-0-0</infourl>
@@ -117,8 +195,10 @@
     <update>
         <name>SchuWeb Sitemap - Kunena Plugin</name>
         <description>Plugin to support extension Kunena in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_kunena</element>
+        <element>kunena</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>4.0.0</version>
         <infourl title="SchuWeb Sitemap - Kunena Plugin 4.0.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-4-0-0</infourl>
         <downloads>

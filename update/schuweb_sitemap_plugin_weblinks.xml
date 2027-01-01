@@ -3,8 +3,76 @@
     <update>
         <name>SchuWeb Sitemap - Weblinks Plugin</name>
         <description>Plugin to support extension Weblinks in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_weblinks</element>
+        <element>weblinks</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.3</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Weblinks/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Weblinks Plugin 5.2.3">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Weblinks/releases/download/5.2.3/plg_weblinks_5.2.3_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>58df9a7f15a07ddd898378404f5d8bf262a68dc2a2bdcf4c7dbb35087c47b5fdf09f3107cf4374f3779e514503b05833608448c96b887700409885886ce17937</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="6"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Weblinks Plugin</name>
+        <description>Plugin to support extension Weblinks in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>weblinks</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.3</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Weblinks/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Weblinks Plugin 5.2.3">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Weblinks/releases/download/5.2.3/plg_weblinks_5.2.3_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>58df9a7f15a07ddd898378404f5d8bf262a68dc2a2bdcf4c7dbb35087c47b5fdf09f3107cf4374f3779e514503b05833608448c96b887700409885886ce17937</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="5"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Weblinks Plugin</name>
+        <description>Plugin to support extension Weblinks in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>weblinks</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.3</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Weblinks/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Weblinks Plugin 5.2.3">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Weblinks/releases/download/5.2.3/plg_weblinks_5.2.3_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>58df9a7f15a07ddd898378404f5d8bf262a68dc2a2bdcf4c7dbb35087c47b5fdf09f3107cf4374f3779e514503b05833608448c96b887700409885886ce17937</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="4"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Weblinks Plugin</name>
+        <description>Plugin to support extension Weblinks in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>weblinks</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.1.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Weblinks/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Weblinks Plugin 5.1.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-1-0</infourl>
@@ -22,8 +90,10 @@
     <update>
         <name>SchuWeb Sitemap - Weblinks Plugin</name>
         <description>Plugin to support extension Weblinks in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_weblinks</element>
+        <element>weblinks</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.1.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Weblinks/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Weblinks Plugin 5.1.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-1-0</infourl>
@@ -41,8 +111,10 @@
     <update>
         <name>SchuWeb Sitemap - Weblinks Plugin</name>
         <description>Plugin to support extension Weblinks in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_weblinks</element>
+        <element>weblinks</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.0.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Weblinks/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Weblinks Plugin 5.0.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-0-0</infourl>
@@ -60,8 +132,10 @@
     <update>
         <name>SchuWeb Sitemap - Weblinks Plugin</name>
         <description>Plugin to support extension Weblinks in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_weblinks</element>
+        <element>weblinks</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>4.0.0</version>
         <infourl title="SchuWeb Sitemap - Weblinks Plugin 4.0.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-4-0-0</infourl>
         <downloads>

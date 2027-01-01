@@ -3,8 +3,76 @@
     <update>
         <name>SchuWeb Sitemap - Zoo Plugin</name>
         <description>Plugin to support extension Zoo in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_zoo</element>
+        <element>zoo</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.2</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Zoo/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Zoo Plugin 5.2.2">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Zoo/releases/download/5.2.2/plg_zoo_5.2.2_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>61774805564b589e556027dff5e730aac32e92b7545ce2aaad5a1ad4c0d9cdaf9aac401e2b7c27a14dff047ec9e8698896870df86d402f9d779c2b3263e6c586</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="6"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Zoo Plugin</name>
+        <description>Plugin to support extension Zoo in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>zoo</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.2</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Zoo/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Zoo Plugin 5.2.2">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Zoo/releases/download/5.2.2/plg_zoo_5.2.2_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>61774805564b589e556027dff5e730aac32e92b7545ce2aaad5a1ad4c0d9cdaf9aac401e2b7c27a14dff047ec9e8698896870df86d402f9d779c2b3263e6c586</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="5"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Zoo Plugin</name>
+        <description>Plugin to support extension Zoo in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>zoo</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
+        <version>5.2.2</version>
+        <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Zoo/main/changelog.xml</changelogurl>
+        <infourl title="SchuWeb Sitemap - Zoo Plugin 5.2.2">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap-Zoo/releases/download/5.2.2/plg_zoo_5.2.2_20261210.zip</downloadurl>
+        </downloads>
+        <sha512>61774805564b589e556027dff5e730aac32e92b7545ce2aaad5a1ad4c0d9cdaf9aac401e2b7c27a14dff047ec9e8698896870df86d402f9d779c2b3263e6c586</sha512>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Sven Schultschik</maintainer>
+        <maintainerurl>http://www.schultschik.de</maintainerurl>
+        <targetplatform name="joomla" version="4"/>
+        <php_minimum>8.1.0</php_minimum>
+    </update>
+    <update>
+        <name>SchuWeb Sitemap - Zoo Plugin</name>
+        <description>Plugin to support extension Zoo in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
+        <element>zoo</element>
+        <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.1.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Zoo/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Zoo Plugin 5.1.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-1-0</infourl>
@@ -22,8 +90,10 @@
     <update>
         <name>SchuWeb Sitemap - Zoo Plugin</name>
         <description>Plugin to support extension Zoo in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_zoo</element>
+        <element>zoo</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.1.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Zoo/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Zoo Plugin 5.1.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-1-0</infourl>
@@ -41,8 +111,10 @@
     <update>
         <name>SchuWeb Sitemap - Zoo Plugin</name>
         <description>Plugin to support extension Zoo in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>schuweb_sitemap_zoo</element>
+        <element>zoo</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>5.0.0</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap-Zoo/main/changelog.xml</changelogurl>
         <infourl title="SchuWeb Sitemap - Zoo Plugin 5.0.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-0-0</infourl>
@@ -60,8 +132,10 @@
     <update>
         <name>SchuWeb Sitemap - Zoo Plugin</name>
         <description>Plugin to support extension Zoo in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>com_zoo</element>
+        <element>zoo</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>4.0.0</version>
         <infourl title="SchuWeb Sitemap - Zoo Plugin 4.0.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-4-0-0</infourl>
         <downloads>
@@ -78,8 +152,10 @@
     <update>
         <name>SchuWeb Sitemap - Zoo Plugin</name>
         <description>Plugin to support extension Zoo in SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
-        <element>com_zoo</element>
+        <element>zoo</element>
         <type>plugin</type>
+        <folder>schuweb_sitemap</folder>
+        <client>site</client>
         <version>3.4.0</version>
         <infourl title="SchuWeb Sitemap - Zoo Plugin 3.4.0">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-3-4-0</infourl>
         <downloads>
