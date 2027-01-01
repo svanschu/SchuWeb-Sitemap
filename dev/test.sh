@@ -7,7 +7,7 @@
 #   dev/test.sh -a              # accept: write the current output as the new expected files
 #   dev/test.sh -k              # keep the test data in the database afterwards (for a look in the browser)
 #   dev/test.sh -c              # only remove the test data
-#   dev/test.sh -p <plugin repo>  # test of a sitemap plugin (default -v 4,5,6, see below)
+#   dev/test.sh -p <plugin repo>  # test of a sitemap plugin (see below)
 #
 # What it does per site:
 #   1. applies tests/integration/fixture.sql: menu 'swtest', articles, feeds, sitemaps 9000/9001,
@@ -78,7 +78,6 @@ if [[ -n "$PLUGIN" ]]; then
     # shellcheck source=/dev/null
     source "$P/test.conf"
     FIX_CLEAN+=("$P/cleanup.sql") FIX_APPLY+=("$P/fixture.sql") EXP="$P/expected"
-    VERSIONS="${VERSIONS:-4,5,6}"
 fi
 VERSIONS="${VERSIONS:-5,6}"
 

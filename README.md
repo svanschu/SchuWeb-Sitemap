@@ -1,13 +1,16 @@
 # SchuWeb Sitemap
 [![QA](https://github.com/svanschu/SchuWeb-Sitemap/actions/workflows/qa.yml/badge.svg?branch=main)](https://github.com/svanschu/SchuWeb-Sitemap/actions/workflows/qa.yml)
 [![Release](https://img.shields.io/github/v/release/svanschu/SchuWeb-Sitemap)](https://github.com/svanschu/SchuWeb-Sitemap/releases/latest)
-![Joomla](https://img.shields.io/badge/Joomla-4%20%7C%205%20%7C%206-blue)
+![Joomla](https://img.shields.io/badge/Joomla-5%20%7C%206-blue)
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4)
 [![License](https://img.shields.io/github/license/svanschu/SchuWeb-Sitemap)](LICENSE)
 
 SchuWeb Sitemap is the great, simple and lightweight sitemap extension for Joomla!.
 
 [Project website](https://extensions.schultschik.com/products/schuweb-sitemap)
+
+## Requirements
+Joomla 5 or 6, PHP 8.1 or newer. SchuWeb Sitemap 5.3.3 is the last version for Joomla 4.
 
 ## Demo
 A small demo you can see at: [demo.schultschik.com](http://demo.schultschik.com/schuweb-sitemap)

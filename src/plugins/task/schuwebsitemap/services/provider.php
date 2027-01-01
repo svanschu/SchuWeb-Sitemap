@@ -40,10 +40,8 @@ return new class () implements ServiceProviderInterface {
         $container->set(
             PluginInterface::class,
             function (Container $container) {
-                // Joomla 4 takes the dispatcher by reference, so it must be a variable
-                $subject = $container->get(DispatcherInterface::class);
-                $plugin  = new SchuWebSitemap(
-                    $subject,
+                $plugin = new SchuWebSitemap(
+                    $container->get(DispatcherInterface::class),
                     (array) PluginHelper::getPlugin('task', 'schuwebsitemap')
                 );
                 $plugin->setApplication(Factory::getApplication());

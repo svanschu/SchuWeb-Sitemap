@@ -12,10 +12,10 @@
 #   1. static checks: dev/qa.sh (php -l, PHPCompatibility, PHPStan; a plugin repo uses its qa/ config)
 #   2. dev/test.sh: integration test J5 + J6 on the dev stack (started if needed); for a plugin repo it checks that
 #      the core output is unchanged with the plugin's working tree linked into the dev sites, then runs the
-#      plugin's own test (dev/test.sh -p, J4/J5/J6) if it has tests/integration/test.conf
+#      plugin's own test (dev/test.sh -p, J5/J6) if it has tests/integration/test.conf
 #   3. test build X.Y.Z-test1 (higher than the last release, Joomla refuses a downgrade)
 #   4. switches to ~/container/sitemap-install-test (same ports as the dev stack) and runs dev/install-test.sh:
-#      core:   fresh install + update from the last release, J4/J5/J6
+#      core:   fresh install + update from the last release on J5/J6, J4 must refuse the install
 #      plugin: -b <core zip> <test zip> <zip of the plugin's last release>; the install-test sites don't have the
 #              plugin's component, so this checks install, update and that the plugin doesn't break the core
 #   5. JED checker (~/container/jed-checker) on the test zip; errors fail, warnings are printed
@@ -107,7 +107,6 @@ compose "$DEV" up -d
 wait_web http://localhost:43010 && wait_web http://localhost:43020
 (cd "$CORE" && dev/test.sh)
 if [[ $MODE == plugin && -f tests/integration/test.conf ]]; then
-    wait_web http://localhost:43000
     "$CORE/dev/test.sh" -p "$REPO"
 fi
 

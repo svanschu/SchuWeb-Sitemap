@@ -29,8 +29,8 @@ class Plgschuweb_sitemapcontentInstallerScript extends InstallerScript
     public function __construct()
     {
         // Define the minumum versions to be supported.
-        $this->minimumJoomla = '4.0';
-        $this->minimumPhp    = '8';
+        $this->minimumJoomla = '5.0';
+        $this->minimumPhp    = '8.1';
     }
 
     /**

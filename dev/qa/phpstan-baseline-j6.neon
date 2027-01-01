@@ -29,16 +29,6 @@ parameters:
 			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapModel.php
 
 		-
-			message: '''
-				#^Call to deprecated method getProperties\(\) of class Joomla\\CMS\\Table\\Table\:
-				4\.3\.0 will be removed in 7\.0
-				            Create a proper getter function for the property$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: ../../src/administrator/components/com_schuweb_sitemap/src/Model/SitemapModel.php
-
-		-
 			message: '#^PHPDoc tag @param has invalid value \(array    The form data\.\)\: Unexpected token "The", expected variable at offset 74 on line 4$#'
 			identifier: phpDoc.parseError
 			count: 1
@@ -166,18 +156,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method getInstance\(\) of class Joomla\\CMS\\Toolbar\\Toolbar\:
-				4\.0 will be removed in 7\.0
-				             Use the ToolbarFactoryInterface instead
-				             Example\:
-				             Factory\:\:getContainer\(\)\-\>get\(ToolbarFactoryInterface\:\:class\)\-\>createToolbar\(\$name\)$#
-			'''
-			identifier: staticMethod.deprecated
-			count: 1
-			path: ../../src/administrator/components/com_schuweb_sitemap/src/View/Sitemaps/HtmlView.php
-
-		-
-			message: '''
 				#^Call to deprecated method get\(\) of class Joomla\\CMS\\User\\User\:
 				4\.3\.0 will be removed in 7\.0
 				            Create a proper getter function for the property$#
@@ -258,12 +236,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: ../../src/components/com_schuweb_sitemap/src/View/Sitemap/HtmlView.php
-
-		-
-			message: '#^Return type \(void\) of method com_schuweb_sitemapInstallerScript\:\:preflight\(\) should be compatible with return type \(bool\) of method Joomla\\CMS\\Installer\\InstallerScript\:\:preflight\(\)$#'
-			identifier: method.childReturnType
-			count: 1
-			path: ../../src/extension.script.php
 
 		-
 			message: '''

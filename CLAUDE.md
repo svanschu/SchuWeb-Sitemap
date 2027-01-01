@@ -1,7 +1,8 @@
 # SchuWeb Sitemap
 
 Sitemap generator for Joomla (HTML sitemap view + static XML / news / image sitemaps).
-Released as one package (`pkg_schuweb_sitemap`) that must run on **Joomla 4, 5 and 6** at the same time.
+Released as one package (`pkg_schuweb_sitemap`) that must run on **Joomla 5 and 6** at the same time.
+5.3.3 is the last release for Joomla 4 (its `update.xml` block stays at 5.3.3).
 
 ## Repository layout
 
@@ -16,7 +17,7 @@ src/
   plugins/schuweb_sitemap/{content,newsfeeds}   bundled sitemap plugins
   plugins/task/schuwebsitemap                   scheduler task: regenerates the XML files
 builder.xml      Phing build (creates package zip)
-update.xml       Joomla update server feed (one <update> per Joomla major: 6, 5, 4)
+update.xml       Joomla update server feed (one <update> per Joomla major: 6, 5; the last one for 4 is 5.3.3)
 changelog.xml    Joomla changelog feed (<fix>/<addition>/<change>/<remove>/<note>)
 dev/             container dev setup script, build.sh, qa.sh (static checks), test.sh (integration test),
                  install-test.sh (install + update test of a built zip), release-check.sh (all of them in one run)
@@ -61,11 +62,11 @@ Namespaces: component `SchuWeb\Component\Sitemap\{Site,Administrator}`, plugins 
 - The legacy `SchuWeb_Sitemap_<element>::getTree()` / `prepareMenuItem()` static class path in `SitemapModel` is
   marked `@deprecated`, to be removed with extension v6. New code uses the events only.
 
-## Compatibility rules (J4 + J5 + J6, PHP 8.1 – 8.5)
+## Compatibility rules (J5 + J6, PHP 8.1 – 8.5)
 
-- Only use APIs that exist in **all three** Joomla versions without the backward-compat plugins:
+- Only use APIs that exist in **both** Joomla versions without the backward-compat plugins:
   - no `Factory::getDbo()` (use `Factory::getContainer()->get(DatabaseInterface::class)` or `DatabaseAwareTrait`)
-  - no `CMSObject` (one left in admin `SitemapModel.php` – known), no `J*` legacy class aliases
+  - no `CMSObject`, no `J*` legacy class aliases
   - prefer `$app->getInput()` / `$app->getIdentity()` over deprecated `$app->input` / `Factory::getUser()`
   - when unsure, check the deprecation notes in the J6 core source (see below)
 - Make nullable parameters explicit (`?Type $x = null`); implicit nullable is deprecated since PHP 8.4.
@@ -142,7 +143,7 @@ attaches to the containerised Apache and the containers can't be stopped. Same s
   - `changelog.xml`: new `<changelog>` block at the top.
   - `update.xml`: bump version, infourl, download URL
     `https://github.com/svanschu/SchuWeb-Sitemap/releases/download/X.Y.Z/pkg_schuweb_sitemap_X.Y.Z_<YYYYMMDD>.zip`
-    and `<sha512>` of the built zip in **each** targetplatform block (6, 5, 4).
+    and `<sha512>` of the built zip in the targetplatform blocks 6 and 5 (the one for 4 stays at 5.3.3).
 - Before release: install test + update test from previous version in `sitemap-install-test`, JED checker.
   Released zips are archived in `~/Dokumente/SchuWebExt/releases/schuweb_sitemap/`.
   `dev/install-test.sh <new zip> [<old zip>]` does the install and update test (needs the running install-test stack;
@@ -172,7 +173,7 @@ Static checks: `dev/qa.sh` (podman, no running dev stack needed). Same checks ru
 - `dev/qa.sh lint` – `php -l` with PHP 8.1 … 8.5
 - `dev/qa.sh compat` – PHPCompatibility (`phpcs.xml.dist`, testVersion 8.1-)
 - `dev/qa.sh phpstan [5|6]` – PHPStan level 3 + deprecation rules against a pristine Joomla 5 / 6 release
-  (downloaded to `~/.cache/schuweb-qa`). J4 is not analysed: support ends with the next major.
+  (downloaded to `~/.cache/schuweb-qa`).
 - Plugin repos: `../SchuWeb-Sitemap/dev/qa.sh` from the plugin repo uses the core's tools and settings plus the
   plugin's `qa/phpstan.neon` (folders of its component, scanned from the dev web root of each Joomla major;
   a major without the component is skipped) and `qa/phpstan-baseline-j{5,6}.neon`.
@@ -190,7 +191,7 @@ Integration test: `dev/test.sh` (needs the running dev stack, J5 and J6; runs fr
 - One expectation for J5 and J6. `-v 6` one version, `-k` keep the data (prints the admin login), `-c` remove it,
   `-a` write the current output as expected – then review the diff by hand before committing it.
 - Plugin repos have their own test in `tests/integration/` (`test.conf`, `fixture.sql`, `cleanup.sql`, `expected/`,
-  optional `expected-j<N>/` per Joomla version): `../SchuWeb-Sitemap/dev/test.sh -p .` from the plugin repo, J4/J5/J6.
+  optional `expected-j<N>/` per Joomla version): `../SchuWeb-Sitemap/dev/test.sh -p .` from the plugin repo, J5/J6.
   Ids 9100-9199 (Weblinks 9100-9119, Kunena 9120-, DPCalendar 9140-, Zoo 9160-, Ignite 9180-). The fixture creates
   its own component content and removes it again; the hand-made CLAUDE TEST data on the dev sites is not touched.
   A known difference of one round goes into `expected[-j<N>]/<round>/` (`webcron`/`backend`, e.g. Kunena and Ignite

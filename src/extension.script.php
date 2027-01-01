@@ -31,8 +31,8 @@ class com_schuweb_sitemapInstallerScript extends InstallerScript
     public function __construct()
     {
         // Define the minumum versions to be supported.
-        $this->minimumJoomla = '4.0';
-        $this->minimumPhp    = '8';
+        $this->minimumJoomla = '5.0';
+        $this->minimumPhp    = '8.1';
 
         $this->_oldRelease = $this->getParam('version');
         if (version_compare($this->_oldRelease, "3.2.0", "lt")) {
@@ -51,17 +51,20 @@ class com_schuweb_sitemapInstallerScript extends InstallerScript
      *                           - * discover_install
      * @param InstallerAdapter $parent - Parent object calling object.
      *
-     * @return void
+     * @return bool  False aborts the installation (Joomla or PHP too old, or a downgrade)
      * @since 3.2.0
      */
     public function preflight($type, $parent)
     {
-        parent::preflight($type, $parent);
+        if (!parent::preflight($type, $parent)) {
+            return false;
+        }
 
-        if (strcmp($type, "update") !== 0)
-            return;
+        if ($type === 'update') {
+            $this->removeFiles();
+        }
 
-        $this->removeFiles();
+        return true;
     }
 
     /**

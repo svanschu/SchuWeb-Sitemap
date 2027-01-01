@@ -17,8 +17,6 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Content\Administrator\Extension\ContentComponent;
-## J4
-use Joomla\CMS\Toolbar\Toolbar;
 
 /**
  * Main "SchuWeb Sitemap" Admin View
@@ -124,8 +122,7 @@ class HtmlView extends BaseHtmlView
     {
         $state = $this->get('State');
 
-        $toolbar = (version_compare(JVERSION, '5.0', '>=')) ?
-            $this->getDocument()->getToolbar() : Toolbar::getInstance();
+        $toolbar = $this->getDocument()->getToolbar();
 
         $toolbar->addNew('sitemap.add');
 

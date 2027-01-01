@@ -12,7 +12,6 @@ namespace SchuWeb\Component\Sitemap\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Joomla\Registry\Registry;
-use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Component\ComponentHelper;
@@ -77,28 +76,6 @@ class SitemapModel extends AdminModel
     {
         // Initialise variables.
         $pk = (!empty($pk)) ? $pk : (int) $this->getState('sitemap.id');
-
-        // Get a row instance.
-        $table = $this->getTable();
-
-        // Attempt to load the row.
-        $table->load($pk);
-
-        // Prime required properties.
-        if (empty($table->id)) {
-            //TODO Prepare data for a new record.
-        }
-
-        // Convert to the JObject before adding other data.
-        $value = $table->getProperties(1);
-        $value = ArrayHelper::toObject($value, '\Joomla\CMS\Object\CMSObject');
-
-        // Convert the params field to an array.
-        $registry = new Registry;
-        if (!is_null($table) && !empty($table->attribs)) {
-            $registry->loadString($table->attribs);
-        }
-        $value->attribs = $registry->toArray();
 
         $item = parent::getItem($pk);
 

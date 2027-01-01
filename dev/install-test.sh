@@ -10,7 +10,8 @@
 #               from ~/Dokumente/SchuWebExt/releases or ~/Git/packages/SchuWeb_Sitemap)
 #   -b <zip>    installed before the old / new zip in both rounds (e.g. the core package for a plugin test),
 #               can be given more than once
-#   -v 4,5,6    Joomla versions (default: all three)
+#   -v 4,5,6    Joomla versions (default: 4,5,6 for the core, where J4 only checks that the install is refused;
+#               5,6 for a plugin test and -i)
 #   -k          keep the work folder with the saved pages and dev/test.sh output
 #   -i          only install the given zips (e.g. third party components for plugin tests), no test:
 #               dev/install-test.sh -i -v 6 pkg_kunena_v7.1.1.zip ...  They stay installed.
@@ -29,15 +30,15 @@
 #        dev/test.sh on the updated site
 #   3. no new WARNING / ERROR lines in the Joomla logs, removes the temporary super user
 #
-# On J4 dev/test.sh reports diffs because the J4 router writes "component/x/?view=" instead of
-# "component/x?view=". Those diffs are accepted, any other one fails.
+# Joomla 4 (core test): SchuWeb Sitemap 6 needs Joomla 5, so the new zip must be refused, with and without
+# the old version installed, and the old version must stay as it is.
 set -euo pipefail
 
 # the core repo (this script also runs from a plugin repo: ../SchuWeb-Sitemap/dev/install-test.sh)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 STACK="${STACK:-$HOME/container/sitemap-install-test}"  # STACK=~/container/sitemap-dev with -i installs into the dev sites
 FORM="$REPO/dev/lib/form-body.php"
-VERSIONS="4,5,6" KEEP=0
+VERSIONS="" KEEP=0
 BASE=()
 ADMIN_ID=9900 ADMIN_USER=swit-admin
 
@@ -79,6 +80,11 @@ if ! php -r 'exit(version_compare($argv[1], $argv[2], ">") ? 0 : 1);' "$(zipver 
     echo "build the test package with a higher version, e.g. dev/build.sh X.Y.Z-test1"
     exit 2
 fi
+fi
+
+if [[ -z "$VERSIONS" ]]; then
+    VERSIONS="5,6"
+    [[ $INSTALL_ONLY -eq 1 || ${#BASE[@]} -gt 0 ]] || VERSIONS="4,5,6"
 fi
 
 work="$(mktemp -d)"
@@ -132,7 +138,7 @@ install() {  # install <zip>
     http -o "$f" -F "install_package=@$1" -F installtype=upload -F task=install.install -F "$t=1" \
         "$WEB/administrator/index.php?option=com_installer&view=install"
     check_page "$f" "install of $(basename "$1")"
-    # the J4 installer doesn't invalidate OPcache: with revalidate_freq=2 the old code runs up to 2 s longer
+    # with opcache.revalidate_freq=2 the old code can run up to 2 s longer
     sleep 3
 }
 
@@ -179,18 +185,22 @@ enable_plugins() {  # enable_plugins [-c]: -c = the package install must have en
     db -e "UPDATE ${PRE}extensions SET enabled = 1 WHERE type = 'plugin' AND folder = 'schuweb_sitemap'"
 }
 
-# run_test [-k]: dev/test.sh on this site, the J4 router diffs are accepted
+# check_refused <zip>: the zip must not install here and must not change what is installed
+check_refused() {
+    local f="$work/j$J.refused.html" t was
+    was="$(versions)"
+    t="$(http "$WEB/administrator/index.php?option=com_installer&view=install" | token)"
+    http -o "$f" -F "install_package=@$1" -F installtype=upload -F task=install.install -F "$t=1" \
+        "$WEB/administrator/index.php?option=com_installer&view=install"
+    [[ "$(versions)" == "$was" ]] && ok "refused, installed: ${was:-nothing}" || { fail "installed on Joomla $J:"; versions | sed 's/^/    /'; }
+    grep -qE 'Joomla!? (version )?5\.0|5\.0' <(grep -oE '"(warning|error|danger)":\[[^]]*\]' "$f") || fail "no message about the minimum Joomla version"
+}
+
+# run_test [-k]: dev/test.sh on this site
 run_test() {
-    local out="$work/j$J.test.txt" plus minus other
+    local out="$work/j$J.test.txt"
     TEST_WEBROOT="$ROOT" "$REPO/dev/test.sh" -v "$J" "$@" > "$out" 2>&1 || true
     if grep -q '^OK' "$out"; then ok "dev/test.sh"; return; fi
-    other="$(grep 'FAIL:' "$out" | grep -v 'differs from the expected output' || true)"
-    if [[ $J -eq 4 && -z "$other" ]]; then
-        norm() { sed -E 's#(/component/[a-z_]+)/\?#\1?#' | sort; }
-        plus="$(grep -E '^    \+[^+]' "$out" | cut -c6- | norm)"
-        minus="$(grep -E '^    -[^-]' "$out" | cut -c6- | norm)"
-        if [[ "$plus" == "$minus" ]]; then ok "dev/test.sh (only the J4 router diffs component/x/?)"; return; fi
-    fi
     fail "dev/test.sh:"; grep -vE 'URLs$|^===' "$out" | sed 's/^/  /'
 }
 
@@ -252,6 +262,15 @@ for v in "${VLIST[@]}"; do
     if [[ $INSTALL_ONLY -eq 1 ]]; then
         if login; then
             for z in "${ZIPS[@]}"; do s0=$status; install "$z"; [[ $status -ne $s0 ]] || ok "installed $(basename "$z")"; done
+        fi
+    elif [[ $J -eq 4 && ${#BASE[@]} -eq 0 ]]; then
+        if login; then
+            echo "--- must be refused on Joomla 4"
+            uninstall_all
+            check_refused "$NEW"
+            install "$OLD"
+            expect_version "$OLD"
+            check_refused "$NEW"
         fi
     elif login; then
         echo "--- fresh install"

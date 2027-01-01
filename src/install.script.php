@@ -35,8 +35,8 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
     public function __construct()
     {
         // Define the minumum versions to be supported.
-        $this->minimumJoomla = '4.0';
-        $this->minimumPhp    = '8';
+        $this->minimumJoomla = '5.0';
+        $this->minimumPhp    = '8.1';
     }
 
     /**
@@ -127,34 +127,32 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
     {
         $errMessages = array();
 
-        if (version_compare(JVERSION, '4', 'ge')) {
-            $unsupported = array('com_sobipro', 'com_virtuemart');
-            foreach ($unsupported as $componentName) {
-                /** @var DatabaseDriver $db */
-                $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $unsupported = array('com_sobipro', 'com_virtuemart');
+        foreach ($unsupported as $componentName) {
+            /** @var DatabaseDriver $db */
+            $db = Factory::getContainer()->get(DatabaseInterface::class);
 
-                $query = $db->getQuery(true);
+            $query = $db->getQuery(true);
 
-                $query->select('*')
-                    ->from($db->qn('#__extensions'))
-                    ->where($db->qn('element') . '=' . $db->q($componentName))
-                    ->where($db->qn('folder') . '=' . $db->q('schuweb_sitemap'));
+            $query->select('*')
+                ->from($db->qn('#__extensions'))
+                ->where($db->qn('element') . '=' . $db->q($componentName))
+                ->where($db->qn('folder') . '=' . $db->q('schuweb_sitemap'));
 
-                $db->setQuery($query);
-                $extension = $db->loadObject();
+            $db->setQuery($query);
+            $extension = $db->loadObject();
 
-                if (!is_null($extension)) {
-                    $manifest = json_decode($extension->manifest_cache);
+            if (!is_null($extension)) {
+                $manifest = json_decode($extension->manifest_cache);
 
-                    if (!is_null($manifest)) {
-                        if (version_compare($manifest->version, '3.4.0', 'lt')) {
-                            $installer = Installer::getInstance();
-                            if (!$installer->uninstall('plugin', $extension->extension_id))
-                                $errMessages[] = Text::sprintf('COM_SCHUWEB_SITEMAP_POSTFLIGHT_PLUGIN_UNINSTALL_ERR', $componentName);
-                        }
-                    } else {
-                        $errMessages[] = Text::sprintf('COM_SCHUWEB_SITEMAP_POSTFLIGHT_PLUGIN_UNINSTALL_MANIFEST_ERR', $componentName);
+                if (!is_null($manifest)) {
+                    if (version_compare($manifest->version, '3.4.0', 'lt')) {
+                        $installer = Installer::getInstance();
+                        if (!$installer->uninstall('plugin', $extension->extension_id))
+                            $errMessages[] = Text::sprintf('COM_SCHUWEB_SITEMAP_POSTFLIGHT_PLUGIN_UNINSTALL_ERR', $componentName);
                     }
+                } else {
+                    $errMessages[] = Text::sprintf('COM_SCHUWEB_SITEMAP_POSTFLIGHT_PLUGIN_UNINSTALL_MANIFEST_ERR', $componentName);
                 }
             }
         }
