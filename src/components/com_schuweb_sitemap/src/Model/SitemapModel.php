@@ -43,11 +43,6 @@ class SitemapModel extends ItemModel
      */
     protected $_context = 'com_schuweb_sitemap.sitemap';
 
-    /**
-     * List of sitemap extensions
-     */
-    private $extensions = null;
-
     public static $items = [];
 
     /**
@@ -284,8 +279,6 @@ class SitemapModel extends ItemModel
 
     private function getSubNodes(&$pathref, $menu, &$items)
     {
-        $extensions = $this->getExtensions();
-
         foreach ($items as $item) { // Add each menu entry to the root tree.
             $excludeExternal = false;
 
@@ -375,16 +368,6 @@ class SitemapModel extends ItemModel
                 $node->name = htmlspecialchars($node->name);
 
                 if ($node->option) {
-                    //@deprecated will be removed with v6
-                    $element_name = substr($node->option, 4);
-                    if (!empty($extensions[$element_name])) {
-                        $node->uid = $element_name;
-                        $className = 'SchuWeb_Sitemap_' . $element_name;
-                        //TODO use Joomla dispatcher event based instead
-                        call_user_func_array(array($className, 'getTree'), array(&$this, &$node, &$extensions[$element_name]->params));
-                    }
-                    //end @deprecated will be removed with v6
-
                     //include the plugins for schuweb_sitemap
                     PluginHelper::importPlugin('schuweb_sitemap', null, true, $this->getDispatcher());
 
@@ -670,8 +653,6 @@ class SitemapModel extends ItemModel
             $groups = $user->getAuthorisedViewLevels();
         $list = array();
 
-        $extensions = $this->getExtensions();
-
         foreach ($selections as $menutype => $menuOptions) {
             // Initialize variables.
             // Get the menu items as a tree.
@@ -749,17 +730,6 @@ class SitemapModel extends ItemModel
                     $item->changefreq = $menuOptions['changefreq'];
 
                     if (!is_null($item->option)) {
-                        $element_name = substr($item->option, 4);
-                        //@deprecated will be removed with v6
-                        if (!empty($extensions[$element_name])) {
-                            $className = 'schuweb_sitemap_' . $element_name;
-                            $obj       = new $className;
-                            if (method_exists($obj, 'prepareMenuItem')) {
-                                $obj->prepareMenuItem($item, $extensions[$element_name]->params);
-                            }
-                        }
-                        //end @deprecated will be removed with v6
-
                         //include the plugins for schuweb_sitemap
                         PluginHelper::importPlugin('schuweb_sitemap', null, true, $this->getDispatcher());
 
@@ -783,36 +753,6 @@ class SitemapModel extends ItemModel
             }
         }
         return $list;
-    }
-
-    private function getExtensions()
-    {
-        if (empty($this->extensions)) {
-            /** @var DatabaseDriver $db */
-            $db = Factory::getContainer()->get(DatabaseInterface::class);
-
-            $this->extensions = array();
-            // Get the menu items as a tree.
-            $query = $db->getQuery(true);
-            $query->select('*');
-            $query->from('#__extensions AS n');
-            $query->where('n.folder = \'schuweb_sitemap\'');
-            $query->where('n.enabled = 1');
-
-            // Get the list of menu items.
-            $db->setQuery($query);
-            $extensions = $db->loadObjectList('element');
-
-            foreach ($extensions as $element => $extension) {
-                if (file_exists(JPATH_PLUGINS . '/' . $extension->folder . '/' . $element . '/' . $element . '.php')) {
-                    require_once(JPATH_PLUGINS . '/' . $extension->folder . '/' . $element . '/' . $element . '.php');
-                    $params                     = new Registry($extension->params);
-                    $extension->params          = $params->toArray();
-                    $this->extensions[$element] = $extension;
-                }
-            }
-        }
-        return $this->extensions;
     }
 
     /**

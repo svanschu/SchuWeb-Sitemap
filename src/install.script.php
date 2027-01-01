@@ -61,6 +61,7 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
 
         if ($type !== 'uninstall') {
             $this->removeOldUpdateSites();
+            $this->warnAboutLegacyPlugins();
         }
 
         if ($type != "install") {
@@ -207,6 +208,46 @@ class pkg_schuweb_sitemapInstallerScript extends InstallerScript
                 ->delete($db->quoteName($table))
                 ->whereIn($db->quoteName('update_site_id'), $ids);
             $db->setQuery($query)->execute();
+        }
+    }
+
+    /**
+     * Name the enabled sitemap plugins that still use the static interface removed in version 6. Without
+     * an update of the plugin their content is missing in the sitemap.
+     *
+     * @return  void
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function warnAboutLegacyPlugins(): void
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('element'))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+            ->where($db->quoteName('folder') . ' = ' . $db->quote('schuweb_sitemap'))
+            ->where($db->quoteName('enabled') . ' = 1');
+
+        $legacy = [];
+
+        foreach ($db->setQuery($query)->loadColumn() as $element) {
+            $path = JPATH_PLUGINS . '/schuweb_sitemap/' . $element . '/';
+            $file = $path . $element . '.php';
+
+            if (
+                !is_file($path . 'services/provider.php') && is_file($file)
+                && preg_match('/^\s*(?:abstract\s+|final\s+)?class\s+schuweb_sitemap_/im', (string) file_get_contents($file))
+            ) {
+                $legacy[] = $element;
+            }
+        }
+
+        if ($legacy) {
+            Factory::getApplication()->enqueueMessage(
+                Text::sprintf('SCHUWEB_SITEMAP_LEGACY_PLUGINS', implode(', ', $legacy)),
+                'warning'
+            );
         }
     }
 
