@@ -59,8 +59,10 @@ Namespaces: component `SchuWeb\Component\Sitemap\{Site,Administrator}`, plugins 
 - `Site\Model\SitemapXmlModel` renders the tree with `XMLWriter` and writes static files to `JPATH_SITE`:
   `sitemap.xml` (default sitemap) or `<name>.xml`, plus the `_news` / `_images` suffixes. It is triggered from the backend
   toolbar (`sitemaps.createxml*`) and from the task plugin.
-- The legacy `SchuWeb_Sitemap_<element>::getTree()` / `prepareMenuItem()` static class path in `SitemapModel` is
-  marked `@deprecated`, to be removed with extension v6. New code uses the events only.
+- The static plugin interface (`SchuWeb_Sitemap_<element>::getTree()` / `prepareMenuItem()`) was removed in 6.0.0;
+  SchuWeb plugins before 5.2.0 still used it, the package installer names them.
+- Site URLs are built with `Site\Helper\RouteHelper::link()`, never `Route::link('site', …)`: component routers read
+  the menu from `Factory::getApplication()`, which gives other URLs in the backend.
 
 ## Compatibility rules (J5 + J6, PHP 8.1 – 8.5)
 
@@ -194,8 +196,7 @@ Integration test: `dev/test.sh` (needs the running dev stack, J5 and J6; runs fr
   optional `expected-j<N>/` per Joomla version): `../SchuWeb-Sitemap/dev/test.sh -p .` from the plugin repo, J5/J6.
   Ids 9100-9199 (Weblinks 9100-9119, Kunena 9120-, DPCalendar 9140-, Zoo 9160-, Ignite 9180-). The fixture creates
   its own component content and removes it again; the hand-made CLAUDE TEST data on the dev sites is not touched.
-  A known difference of one round goes into `expected[-j<N>]/<round>/` (`webcron`/`backend`, e.g. Kunena and Ignite
-  routers build other menu item paths in the backend), with a `README.md` saying why. A difference that depends on the
+  A known difference of one round goes into `expected[-j<N>]/<round>/` (`webcron`/`backend`), with a `README.md` saying why. A difference that depends on the
   component version (not on Joomla) goes into `expected-<variant>/`, selected by a `VARIANT_SQL` query in `test.conf`
   (Ignite: `ig5` / `ig6`). Files (e.g. Ignite originals)
   live in `tests/integration/webroot/`, are copied into the web root and removed via `WEBROOT_CLEAN` in `test.conf`.

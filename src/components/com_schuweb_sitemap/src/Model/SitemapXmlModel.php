@@ -13,11 +13,11 @@ use Exception;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Router\Route;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Language\Text;
+use SchuWeb\Component\Sitemap\Site\Helper\RouteHelper;
 
 defined('_JEXEC') or die;
 
@@ -236,7 +236,7 @@ class SitemapXmlModel extends BaseDatabaseModel
         $news_publication_name = $site_sitemap_model->getNewsPublicationName();
 
         if ($node->browserNav != 3 && !isset($node->htmllink)) {
-            $node->htmllink = Route::link('site', $node->link, false, @$node->secure, true);
+            $node->htmllink = RouteHelper::link($node->link, false, (int) ($node->secure ?? 0), true);
         }
 
         $diff = -1;

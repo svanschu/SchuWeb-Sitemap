@@ -15,7 +15,6 @@ use Exception;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Language;
-use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -26,6 +25,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Language\Multilanguage;
 use SchuWeb\Component\Sitemap\Site\Event\MenuItemPrepareEvent;
 use SchuWeb\Component\Sitemap\Site\Event\TreePrepareEvent;
+use SchuWeb\Component\Sitemap\Site\Helper\RouteHelper;
 
 /**
  * SchuWeb_Sitemap Component Sitemap Model
@@ -357,7 +357,7 @@ class SitemapModel extends ItemModel
                     $node->browserNav = 0;
 
                 if ($node->browserNav != 3) {
-                    $node->htmllink = Route::link('site', $node->htmllink, !$this->isXmlsitemap(), @$node->secure, $this->isXmlsitemap());
+                    $node->htmllink = RouteHelper::link($node->htmllink, !$this->isXmlsitemap(), (int) ($node->secure ?? 0), $this->isXmlsitemap());
 
                     if ($node->home == 1) {
                         // A home page without language prefix is the site root, also without URL rewriting
