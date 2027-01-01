@@ -84,7 +84,7 @@ VALUES (9000, 0, 'swtest', 'SW Test Menu', 'SchuWeb Sitemap integration test', 0
        (9001, 0, 'swtest-other', 'SW Test Other Menu', 'SchuWeb Sitemap integration test, not in a sitemap', 0);
 
 SET @m = (SELECT rgt FROM #__menu WHERE id = 1);
-UPDATE #__menu SET rgt = @m + 44 WHERE id = 1;
+UPDATE #__menu SET rgt = @m + 50 WHERE id = 1;
 
 INSERT INTO #__menu
     (id, menutype, title, alias, path, link, type, published, parent_id, level, component_id,
@@ -177,7 +177,20 @@ VALUES
     (9020, 'swtest-other', 'SW Sitemap Menu Item', 'sw-sitemap-menu-item', 'sw-sitemap-menu-item',
      'index.php?option=com_schuweb_sitemap&view=sitemap&id=9001', 'component', 1, 1, 1,
      (SELECT extension_id FROM #__extensions WHERE type = 'component' AND element = 'com_schuweb_sitemap'),
-     0, 1, '', '{"show_page_heading":"1","page_heading":"SW Own Heading"}', @m + 40, @m + 41, 0, '*', 0);
+     0, 1, '', '{"show_page_heading":"1","page_heading":"SW Own Heading"}', @m + 40, @m + 41, 0, '*', 0),
+
+    -- XML: no (anchor on the current page)
+    (9024, 'swtest', 'SW Only Anchor', 'sw-only-anchor', 'sw-only-anchor',
+     '#', 'url', 1, 1, 1, 0,
+     0, 1, '', '{}', @m + 42, @m + 43, 0, '*', 0),
+    -- XML: no (an anchor behind index.php is the current page, too)
+    (9025, 'swtest', 'SW Index Anchor', 'sw-index-anchor', 'sw-index-anchor',
+     'index.php?#sw-top', 'url', 1, 1, 1, 0,
+     0, 1, '', '{}', @m + 44, @m + 45, 0, '*', 0),
+    -- XML: no (alias without a menu item)
+    (9026, 'swtest', 'SW Alias Without Target', 'sw-alias-without-target', 'sw-alias-without-target',
+     'index.php?Itemid=', 'alias', 1, 1, 1, 0,
+     0, 1, '', '{"aliasoptions":""}', @m + 46, @m + 47, 0, '*', 0);
 
 -- ---------------------------------------------------------------------------------------------
 -- Sitemaps with the same menu

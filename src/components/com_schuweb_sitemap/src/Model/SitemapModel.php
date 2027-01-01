@@ -353,6 +353,11 @@ class SitemapModel extends ItemModel
                     break;
             }
 
+            if ($this->xmlsitemap && $this->isCurrentPageLink((string) $node->htmllink)) {
+                // There is no current page in a file that is written in the background
+                $excludeExternal = true;
+            }
+
             if ($excludeExternal) {
                 // External URLs don't belong into a XML sitemap, but their child menu items do
                 $node->browserNav = 3;
@@ -409,6 +414,27 @@ class SitemapModel extends ItemModel
                 }
             }
         }
+    }
+
+    /**
+     * Is this an internal link without a target of its own, e.g. only an anchor or an alias without a menu item?
+     * The Joomla router completes such a link with the variables of the current request.
+     *
+     * @param   string  $link  The link before it is routed
+     *
+     * @return  bool
+     *
+     * @since   5.3.4
+     */
+    private function isCurrentPageLink(string $link): bool
+    {
+        if (!str_starts_with($link, 'index.php')) {
+            return str_starts_with($link, '&');
+        }
+
+        $query = (new Uri($link))->getQuery(true);
+
+        return empty($query['option']) && empty($query['Itemid']);
     }
 
     /**

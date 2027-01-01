@@ -10,3 +10,5 @@ SW Newsfeeds -> /index.php/sw-newsfeeds
   SW Feed Public -> /index.php/sw-newsfeeds/sw-feed-public
 SW Root Relative URL -> /sw-root-relative.html
 SW Alias Target -> /index.php/sw-alias-target
+SW Only Anchor -> /index.php/sw-sitemap-menu-item
+SW Index Anchor -> /index.php/sw-sitemap-menu-item#sw-top&Itemid=9025

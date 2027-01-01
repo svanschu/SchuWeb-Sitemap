@@ -22,3 +22,6 @@ SW Newsfeeds -> /index.php/sw-newsfeeds
 SW Root Relative URL -> /sw-root-relative.html
 SW Alias First -> /index.php/sw-alias-target
 SW Alias Target -> /index.php/sw-alias-target
+SW Only Anchor -> /index.php/component/schuweb_sitemap/sitemap/9000-swtest
+SW Index Anchor -> /index.php/component/schuweb_sitemap/sitemap/9000-swtest#sw-top&Itemid=9025
+SW Alias Without Target -> /index.php/component/schuweb_sitemap/sitemap/9000-swtest?Itemid=
