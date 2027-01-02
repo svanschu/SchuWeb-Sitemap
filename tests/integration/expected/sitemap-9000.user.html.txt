@@ -26,3 +26,5 @@ SW Anchor One -> /sw-anchor-page.html#one
 SW Anchor Two -> /sw-anchor-page.html#two
 SW Internal Anchor -> /index.php/component/users?view=login&sw=2&Itemid=9023#part
 SW Only Anchor -> /index.php/component/schuweb_sitemap/sitemap/9000-swtest#sw-top
+SW Index Anchor -> /index.php?Itemid=9025#sw-top
+SW Alias Without Target -> /index.php/component/schuweb_sitemap/sitemap/9000-swtest?Itemid=

@@ -323,12 +323,7 @@ class SitemapModel extends ItemModel
                         [$url, $anchor] = explode('#', $node->htmllink, 2) + [1 => null];
                         $node->htmllink = "{$url}&Itemid={$node->id}" . ($anchor === null ? '' : '#' . $anchor);
                     } else if (strpos($item->link, '#') === 0) {
-                        if ($this->xmlsitemap) {
-                            // An anchor on the current page has no URL of its own
-                            $excludeExternal = true;
-                        } else {
-                            $node->htmllink = "index.php?{$node->htmllink}";
-                        }
+                        $node->htmllink = "index.php?{$node->htmllink}";
                     } else if ($this->xmlsitemap) {
                         // Relative and own domain links are pages of this site, foreign domains are left out
                         $localUrl = $this->getLocalAbsoluteUrl((string) $item->link);
@@ -350,6 +345,14 @@ class SitemapModel extends ItemModel
                         $node->htmllink .= '&Itemid=' . $node->id;
                     }
                     break;
+            }
+
+            // The Itemid added to a URL menu item is its own one and no target
+            $target = (string) ($item->type === 'url' ? $item->link : $node->htmllink);
+
+            if ($this->xmlsitemap && $this->isCurrentPageLink($target)) {
+                // There is no current page in a file that is written in the background
+                $excludeExternal = true;
             }
 
             if ($excludeExternal) {
@@ -398,6 +401,27 @@ class SitemapModel extends ItemModel
                 }
             }
         }
+    }
+
+    /**
+     * Is this an internal link without a target of its own, e.g. only an anchor or an alias without a menu item?
+     * The Joomla router completes such a link with the variables of the current request.
+     *
+     * @param   string  $link  The link before it is routed
+     *
+     * @return  bool
+     *
+     * @since   5.3.4
+     */
+    private function isCurrentPageLink(string $link): bool
+    {
+        if (!str_starts_with($link, 'index.php')) {
+            return str_starts_with($link, '&') || str_starts_with($link, '#');
+        }
+
+        $query = (new Uri($link))->getQuery(true);
+
+        return empty($query['option']) && empty($query['Itemid']);
     }
 
     /**

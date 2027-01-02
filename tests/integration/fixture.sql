@@ -220,7 +220,15 @@ VALUES
     -- the only item of sitemap 9002 (#157)
     (9029, 'swtest-large', 'SW Large', 'sw-large', 'sw-large',
      'index.php?option=com_content&view=category&layout=blog&id=9003', 'component', 1, 1, 1, @com_content,
-     0, 1, '', '{}', @m + 58, @m + 59, 0, '*', 0);
+     0, 1, '', '{}', @m + 58, @m + 59, 0, '*', 0),
+    -- XML: no (an anchor behind index.php is the current page, too)
+    (9025, 'swtest', 'SW Index Anchor', 'sw-index-anchor', 'sw-index-anchor',
+     'index.php?#sw-top', 'url', 1, 1, 1, 0,
+     0, 1, '', '{}', @m + 50, @m + 51, 0, '*', 0),
+    -- XML: no (alias without a menu item)
+    (9026, 'swtest', 'SW Alias Without Target', 'sw-alias-without-target', 'sw-alias-without-target',
+     'index.php?Itemid=', 'alias', 1, 1, 1, 0,
+     0, 1, '', '{"aliasoptions":""}', @m + 52, @m + 53, 0, '*', 0);
 
 -- ---------------------------------------------------------------------------------------------
 -- Sitemaps with the same menu
