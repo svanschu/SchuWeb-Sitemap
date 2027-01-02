@@ -5,13 +5,13 @@
         <description>SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
         <element>com_schuweb_sitemap</element>
         <type>component</type>
-        <version>5.3.3</version>
+        <version>5.3.4</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap/main/changelog.xml</changelogurl>
-        <infourl title="SchuWeb Sitemap 5.3.3">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <infourl title="SchuWeb Sitemap 5.3.4">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-4</infourl>
         <downloads>
-            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap/releases/download/5.3.3/pkg_schuweb_sitemap_5.3.3_20261210.zip</downloadurl>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap/releases/download/5.3.4/pkg_schuweb_sitemap_5.3.4_20270102.zip</downloadurl>
         </downloads>
-        <sha512>0d81763c590d15b4387870e3a4ca9c9654125d528160bc144c80c006552c529031df971ea9e02cb4464079d75ea98ae1ba3e8fbe86d730086a39cee01d63a239</sha512>
+        <sha512>1af1a37218408028e507f771f11a9ea627e6a9f5e2f1759f6e9aac1ef1e876edf1c998668d0a83b69620d4ab9eec0f2a87d7300234e4bfd5962c0acb4ea5f3ea</sha512>
         <tags>
             <tag>stable</tag>
         </tags>
@@ -25,13 +25,13 @@
         <description>SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
         <element>com_schuweb_sitemap</element>
         <type>component</type>
-        <version>5.3.3</version>
+        <version>5.3.4</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap/main/changelog.xml</changelogurl>
-        <infourl title="SchuWeb Sitemap 5.3.3">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <infourl title="SchuWeb Sitemap 5.3.4">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-4</infourl>
         <downloads>
-            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap/releases/download/5.3.3/pkg_schuweb_sitemap_5.3.3_20261210.zip</downloadurl>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap/releases/download/5.3.4/pkg_schuweb_sitemap_5.3.4_20270102.zip</downloadurl>
         </downloads>
-        <sha512>0d81763c590d15b4387870e3a4ca9c9654125d528160bc144c80c006552c529031df971ea9e02cb4464079d75ea98ae1ba3e8fbe86d730086a39cee01d63a239</sha512>
+        <sha512>1af1a37218408028e507f771f11a9ea627e6a9f5e2f1759f6e9aac1ef1e876edf1c998668d0a83b69620d4ab9eec0f2a87d7300234e4bfd5962c0acb4ea5f3ea</sha512>
         <tags>
             <tag>stable</tag>
         </tags>
@@ -45,13 +45,13 @@
         <description>SchuWeb Sitemap - Sitemap Generator for Joomla!</description>
         <element>com_schuweb_sitemap</element>
         <type>component</type>
-        <version>5.3.3</version>
+        <version>5.3.4</version>
         <changelogurl>https://raw.githubusercontent.com/svanschu/SchuWeb-Sitemap/main/changelog.xml</changelogurl>
-        <infourl title="SchuWeb Sitemap 5.3.3">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-3</infourl>
+        <infourl title="SchuWeb Sitemap 5.3.4">https://extensions.schultschik.com/products/schuweb-sitemap/schuweb-sitemap-5-3-4</infourl>
         <downloads>
-            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap/releases/download/5.3.3/pkg_schuweb_sitemap_5.3.3_20261210.zip</downloadurl>
+            <downloadurl type="full" format="zip">https://github.com/svanschu/SchuWeb-Sitemap/releases/download/5.3.4/pkg_schuweb_sitemap_5.3.4_20270102.zip</downloadurl>
         </downloads>
-        <sha512>0d81763c590d15b4387870e3a4ca9c9654125d528160bc144c80c006552c529031df971ea9e02cb4464079d75ea98ae1ba3e8fbe86d730086a39cee01d63a239</sha512>
+        <sha512>1af1a37218408028e507f771f11a9ea627e6a9f5e2f1759f6e9aac1ef1e876edf1c998668d0a83b69620d4ab9eec0f2a87d7300234e4bfd5962c0acb4ea5f3ea</sha512>
         <tags>
             <tag>stable</tag>
         </tags>
