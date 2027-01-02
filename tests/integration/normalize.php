@@ -40,6 +40,11 @@ if ($mode === 'xml') {
     $xp->registerNamespace('image', 'http://www.google.com/schemas/sitemap-image/1.1');
     $xp->registerNamespace('news', 'http://www.google.com/schemas/sitemap-news/0.9');
 
+    // sitemap index of a large sitemap
+    foreach ($xp->query('/s:sitemapindex/s:sitemap/s:loc') as $node) {
+        $out[] = 'sitemap: ' . $url($node->textContent);
+    }
+
     foreach ($xp->query('/s:urlset/s:url') as $node) {
         $line = $url($xp->evaluate('string(s:loc)', $node));
         foreach (['changefreq', 'priority'] as $f) {
@@ -87,6 +92,11 @@ if ($mode === 'xml') {
         }
         $out[] = str_repeat('  ', max(0, $depth - 1)) . $text($node->textContent) . ' -> ' . $url($href);
     }
+}
+
+// Large sitemap: the number of lines and both ends are enough
+if (count($out) > 500) {
+    $out = [...array_slice($out, 0, 4), '... ' . count($out) . ' lines', ...array_slice($out, -4)];
 }
 
 echo implode("\n", $out), "\n";

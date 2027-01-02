@@ -1,0 +1,2 @@
+sitemap: {BASE}/swtest-large_news_1.xml
+sitemap: {BASE}/swtest-large_news_2.xml

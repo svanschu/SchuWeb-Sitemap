@@ -12,6 +12,9 @@ DELETE FROM #__menu_types WHERE id BETWEEN 9000 AND 9099;
 DELETE FROM #__newsfeeds WHERE id BETWEEN 9000 AND 9099;
 DELETE FROM #__workflow_associations WHERE extension = 'com_content.article' AND item_id BETWEEN 9000 AND 9099;
 DELETE FROM #__content WHERE id BETWEEN 9000 AND 9099;
+-- the articles of the large news sitemap
+DELETE FROM #__workflow_associations WHERE extension = 'com_content.article' AND item_id BETWEEN 990000 AND 991999;
+DELETE FROM #__content WHERE catid = 9003 AND id BETWEEN 990000 AND 991999;
 DELETE FROM #__categories WHERE id BETWEEN 9000 AND 9099;
 
 SET @m = (SELECT MAX(rgt) FROM #__menu WHERE id <> 1);

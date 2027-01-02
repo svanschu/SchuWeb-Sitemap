@@ -57,7 +57,9 @@ Namespaces: component `SchuWeb\Component\Sitemap\{Site,Administrator}`, plugins 
 - Plugins must check the output mode on the sitemap model: `isXmlsitemap()`, `isNewssitemap()`, `isImagesitemap()`.
   They must only add items that are public and published in XML mode (access level / publish dates / language).
 - `Site\Model\SitemapXmlModel` renders the tree with `XMLWriter` and writes static files to `JPATH_SITE`:
-  `sitemap.xml` (default sitemap) or `<name>.xml`, plus the `_news` / `_images` suffixes. It is triggered from the backend
+  `sitemap.xml` (default sitemap) or `<name>.xml`, plus the `_news` / `_images` suffixes.
+  More than 50,000 URLs (news: 1,000) or 45 MB are split into `<file>_1.xml`, `<file>_2.xml`, … and the file with the
+  known name becomes the `<sitemapindex>`; parts that are no longer needed are deleted. It is triggered from the backend
   toolbar (`sitemaps.createxml*`) and from the task plugin.
 - The static plugin interface (`SchuWeb_Sitemap_<element>::getTree()` / `prepareMenuItem()`) was removed in 6.0.0;
   SchuWeb plugins before 5.2.0 still used it, the package installer names them.
@@ -185,7 +187,8 @@ Static checks: `dev/qa.sh` (podman, no running dev stack needed). Same checks ru
 
 Integration test: `dev/test.sh` (needs the running dev stack, J5 and J6; runs from the host via HTTP + DB port):
 - Applies `tests/integration/fixture.sql` (ids 9000-9099: menu `swtest`, articles, newsfeeds, sitemaps 9000 `swtest`
-  with default options and 9001 `swtest-dedup` with duplicate removal, scheduler tasks, a temporary super user with a
+  with default options, 9001 `swtest-dedup` with duplicate removal and 9002 `swtest-large` with 1,005 articles (ids
+  990000-991004) for the split news sitemap, scheduler tasks, a temporary super user with a
   random password), writes the XML twice (webcron as guest, backend toolbar as super user), reads the HTML
   sitemaps as guest and as logged-in user (`*.user.html.txt`), checks PHP messages,
   well-formedness, duplicates, absolute URLs and new log entries, compares the normalised output with

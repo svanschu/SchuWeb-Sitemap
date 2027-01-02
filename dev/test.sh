@@ -49,9 +49,10 @@ T="$REPO/tests/integration"
 VERSIONS="" ACCEPT=0 KEEP=0 CLEAN_ONLY=0 PLUGIN=""
 
 # scheduler tasks of fixture.sql, the sitemaps and the files each one has
-TASKS=(9000 9001)
-SITEMAPS=(9000 9001)
-declare -A SITEMAP_FILES=([9000]="swtest.xml swtest_images.xml swtest_news.xml" [9001]="swtest-dedup.xml")
+TASKS=(9000 9001 9002)
+SITEMAPS=(9000 9001 9002)
+declare -A SITEMAP_FILES=([9000]="swtest.xml swtest_images.xml swtest_news.xml" [9001]="swtest-dedup.xml"
+    [9002]="swtest-large.xml swtest-large_news.xml swtest-large_news_1.xml swtest-large_news_2.xml")
 # toolbar task of the backend per file type
 declare -A TOOLBAR_TASK=([xml]=createxml [_images.xml]=createxmlimages [_news.xml]=createxmlnews)
 ADMIN_USER=swtest-admin
@@ -179,6 +180,7 @@ run_backend() {
 
     for id in "${SITEMAPS[@]}"; do
         for f in ${SITEMAP_FILES[$id]}; do
+            [[ "$f" =~ _[0-9]+\.xml$ ]] && continue  # part of a split sitemap, written with its index
             t="${TOOLBAR_TASK[$(file_type "$f")]}"
             page="$(curl -sL -c "$jar" -b "$jar" -d "task=sitemaps.$t&cid[]=$id&$token=1" \
                 "$WEB/administrator/index.php?option=com_schuweb_sitemap&view=sitemaps")"
@@ -209,7 +211,7 @@ check_files() {
             [[ -n "$dups" ]] && fail "$round: $f has duplicate URLs:" && echo "$dups" | sed 's/^/    /'
             [[ -n "$rel" ]] && fail "$round: $f has URLs that are not absolute:" && echo "$rel" | sed 's/^/    /'
             php "$T/normalize.php" xml "$out/$f" "$WEB" > "$out/$f.txt"
-            echo "  $round: $f: $(grep -c '^{BASE}\|^http' "$out/$f.txt" || true) URLs"
+            echo "  $round: $f: $(grep -c . <<< "$locs" || true) URLs"
         done
     done
     return 0  # the last test above must not end the script (set -e)

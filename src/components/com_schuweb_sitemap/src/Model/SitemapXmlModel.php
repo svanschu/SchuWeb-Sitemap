@@ -17,6 +17,8 @@ use Joomla\CMS\Date\Date;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
+use Joomla\Registry\Registry;
 use SchuWeb\Component\Sitemap\Site\Helper\RouteHelper;
 
 defined('_JEXEC') or die;
@@ -30,6 +32,27 @@ defined('_JEXEC') or die;
  */
 class SitemapXmlModel extends BaseDatabaseModel
 {
+    /**
+     * URLs allowed in one sitemap file (sitemaps.org)
+     *
+     * @since __BUMP_VERSION__
+     */
+    private const MAX_URLS = 50000;
+
+    /**
+     * URLs allowed in one news sitemap file (Google)
+     *
+     * @since __BUMP_VERSION__
+     */
+    private const MAX_URLS_NEWS = 1000;
+
+    /**
+     * Size in bytes at which the next file is started. 50 MB are allowed, the rest is left for the last URL.
+     *
+     * @since __BUMP_VERSION__
+     */
+    private const MAX_SIZE = 45 * 1024 * 1024;
+
     /**
      * XML sitemap object
      * 
@@ -60,6 +83,41 @@ class SitemapXmlModel extends BaseDatabaseModel
      * @since 5.1.0
      */
     private array $_types;
+
+    /**
+     * @var string Name of the XML file without extension
+     *
+     * @since __BUMP_VERSION__
+     */
+    private string $fileName = '';
+
+    /**
+     * @var string XML of the current file, as far as it is finished
+     *
+     * @since __BUMP_VERSION__
+     */
+    private string $xml = '';
+
+    /**
+     * @var int Number of URLs in the current file
+     *
+     * @since __BUMP_VERSION__
+     */
+    private int $urlCount = 0;
+
+    /**
+     * @var string[] Names of the files already written, if the sitemap is too large for one file
+     *
+     * @since __BUMP_VERSION__
+     */
+    private array $parts = [];
+
+    /**
+     * @var bool A file could not be written
+     *
+     * @since __BUMP_VERSION__
+     */
+    private bool $writeFailed = false;
 
     /**
      * Constructor
@@ -151,6 +209,58 @@ class SitemapXmlModel extends BaseDatabaseModel
         if ($site_sitemap_model->isImagesitemap())
             $sitemapname .= '_images';
 
+        $this->fileName    = $sitemapname;
+        $this->parts       = [];
+        $this->writeFailed = false;
+
+        $oldParts = $this->getWrittenParts();
+
+        $this->startUrlset($site_sitemap_model);
+
+        foreach ($nodes as $node) {
+            $this->printNode(
+                $node,
+                $site_sitemap_model
+            );
+        }
+
+        if ($this->parts === []) {
+            $this->writeFile($this->fileName . '.xml', $this->endUrlset($params));
+        } else {
+            // Too large for one file: the file with the known name becomes the index of the others
+            $this->writePart($params);
+
+            if (!$this->writeFailed) {
+                $this->writeFile($this->fileName . '.xml', $this->getIndex());
+            }
+        }
+
+        if ($this->writeFailed) {
+            return;
+        }
+
+        // The sitemap got smaller
+        foreach (array_diff($oldParts, $this->parts) as $file) {
+            if (is_file(JPATH_SITE . '/' . $file)) {
+                unlink(JPATH_SITE . '/' . $file);
+            }
+        }
+    }
+
+    /**
+     * Start the XML of a new file
+     *
+     * @param   SitemapModel  $site_sitemap_model  The sitemap
+     *
+     * @return  void
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function startUrlset(SitemapModel $site_sitemap_model): void
+    {
+        $this->xml      = '';
+        $this->urlCount = 0;
+
         $this->xw = xmlwriter_open_memory();
         xmlwriter_set_indent($this->xw, 1);
         $res = xmlwriter_set_indent_string($this->xw, ' ');
@@ -182,19 +292,25 @@ class SitemapXmlModel extends BaseDatabaseModel
             xmlwriter_text($this->xw, "http://www.google.com/schemas/sitemap-news/0.9");
             xmlwriter_end_attribute($this->xw);
         }
+    }
 
-        foreach ($nodes as $node) {
-            $this->printNode(
-                $node,
-                $site_sitemap_model
-            );
-        }
-
+    /**
+     * Finish the XML of the current file
+     *
+     * @param   Registry  $params  The parameters of the sitemap
+     *
+     * @return  string
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function endUrlset(Registry $params): string
+    {
         xmlwriter_end_element($this->xw);
 
         xmlwriter_end_document($this->xw);
 
-        $xml = xmlwriter_output_memory($this->xw);
+        $xml       = $this->xml . xmlwriter_output_memory($this->xw);
+        $this->xml = '';
 
         if ($params->get('compress_xml')) {
             $dom = new \DOMDocument("1.0");
@@ -211,9 +327,94 @@ class SitemapXmlModel extends BaseDatabaseModel
             $xml = $dom->saveXML();
         }
 
-        $path    = JPATH_SITE . '/' . $sitemapname . '.xml';
+        return $xml;
+    }
+
+    /**
+     * Finish the current file and write it as the next part of the sitemap, e.g. sitemap_1.xml.
+     * An alias doesn't contain underscores, so this is not the file of another sitemap.
+     *
+     * @param   Registry  $params  The parameters of the sitemap
+     *
+     * @return  void
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function writePart(Registry $params): void
+    {
+        $file          = $this->fileName . '_' . (\count($this->parts) + 1) . '.xml';
+        $this->parts[] = $file;
+
+        $this->writeFile($file, $this->endUrlset($params));
+    }
+
+    /**
+     * The sitemap index with the written files
+     *
+     * @return  string
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function getIndex(): string
+    {
+        $xw = new \XMLWriter();
+        $xw->openMemory();
+        $xw->setIndent(true);
+        $xw->setIndentString(' ');
+        $xw->startDocument('1.0', 'UTF-8');
+        $xw->startElement('sitemapindex');
+        $xw->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+        foreach ($this->parts as $file) {
+            $xw->startElement('sitemap');
+            $xw->writeElement('loc', Uri::root() . rawurlencode($file));
+            $xw->writeElement('lastmod', gmdate('Y-m-d\TH:i:s\Z'));
+            $xw->endElement();
+        }
+
+        $xw->endElement();
+        $xw->endDocument();
+
+        return $xw->outputMemory();
+    }
+
+    /**
+     * The files listed in the sitemap index that was written last time
+     *
+     * @return  string[]  Empty if the sitemap was a single file
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function getWrittenParts(): array
+    {
+        $path = JPATH_SITE . '/' . $this->fileName . '.xml';
+
+        if (!is_file($path) || !str_contains((string) file_get_contents($path, false, null, 0, 500), '<sitemapindex')) {
+            return [];
+        }
+
+        $pattern = '#/(' . preg_quote(rawurlencode($this->fileName), '#') . '_\d+\.xml)</loc>#';
+        preg_match_all($pattern, (string) file_get_contents($path), $matches);
+
+        return array_map('rawurldecode', $matches[1]);
+    }
+
+    /**
+     * Write a file into the root folder of the site
+     *
+     * @param   string  $file  The file name
+     * @param   string  $xml   The content
+     *
+     * @return  void
+     *
+     * @since   __BUMP_VERSION__
+     */
+    private function writeFile(string $file, string $xml): void
+    {
+        $path    = JPATH_SITE . '/' . $file;
         $xmlfile = fopen($path, "w");
         if (!$xmlfile) {
+            $this->writeFailed = true;
             Factory::getApplication()->enqueueMessage(
                 Text::sprintf('SCHUWEB_SITEMAP_XML_ERROR_OPEN_FILE', $path), CMSApplicationInterface::MSG_CRITICAL);
             return;
@@ -230,6 +431,10 @@ class SitemapXmlModel extends BaseDatabaseModel
      */
     private function printNode(&$node, &$site_sitemap_model)
     {
+        if ($this->writeFailed) {
+            return;
+        }
+
         $params = $site_sitemap_model->getState('params');
 
         $newssitemap           = $site_sitemap_model->isNewssitemap();
@@ -258,6 +463,14 @@ class SitemapXmlModel extends BaseDatabaseModel
             // Aliases are recorded as well: they have the same URL as the menu item they point to,
             // which must not be written a second time. Child nodes are printed independently.
             $this->_links[$node->htmllink] = 1;
+
+            if (
+                $this->urlCount >= ($newssitemap ? self::MAX_URLS_NEWS : self::MAX_URLS)
+                || \strlen($this->xml) >= self::MAX_SIZE
+            ) {
+                $this->writePart($params);
+                $this->startUrlset($site_sitemap_model);
+            }
 
             if (!isset($node->priority))
                 $node->priority = "0.5";
@@ -351,6 +564,9 @@ class SitemapXmlModel extends BaseDatabaseModel
             }
 
             xmlwriter_end_element($this->xw);
+
+            $this->xml .= xmlwriter_flush($this->xw);
+            $this->urlCount++;
         }
 
         if (isset($node->subnodes)) {

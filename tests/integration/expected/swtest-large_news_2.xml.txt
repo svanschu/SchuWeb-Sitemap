@@ -1,0 +1,10 @@
+{BASE}/index.php/sw-large/sw-large-1000
+    news: SW Large 1000 | name=SW Test | language=en-GB
+{BASE}/index.php/sw-large/sw-large-1001
+    news: SW Large 1001 | name=SW Test | language=en-GB
+{BASE}/index.php/sw-large/sw-large-1002
+    news: SW Large 1002 | name=SW Test | language=en-GB
+{BASE}/index.php/sw-large/sw-large-1003
+    news: SW Large 1003 | name=SW Test | language=en-GB
+{BASE}/index.php/sw-large/sw-large-1004
+    news: SW Large 1004 | name=SW Test | language=en-GB

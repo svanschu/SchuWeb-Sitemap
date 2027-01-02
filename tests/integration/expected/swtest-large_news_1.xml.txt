@@ -1,0 +1,9 @@
+{BASE}/index.php/sw-large/sw-large-0
+    news: SW Large 0 | name=SW Test | language=en-GB
+{BASE}/index.php/sw-large/sw-large-1
+    news: SW Large 1 | name=SW Test | language=en-GB
+... 2000 lines
+{BASE}/index.php/sw-large/sw-large-998
+    news: SW Large 998 | name=SW Test | language=en-GB
+{BASE}/index.php/sw-large/sw-large-999
+    news: SW Large 999 | name=SW Test | language=en-GB

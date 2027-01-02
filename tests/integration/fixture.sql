@@ -1,5 +1,5 @@
 -- Test data for the SchuWeb Sitemap integration test (dev/test.sh).
--- All rows use ids 9000-9099, the menu type 'swtest' and the sitemap alias 'swtest'.
+-- All rows use ids 9000-9099 (and the articles 990000-991004 of the large news sitemap), the menu type 'swtest' and the sitemap alias 'swtest'.
 -- dev/test.sh replaces #__ with the table prefix and @@BASE@@ with the site URL (no trailing slash).
 -- dev/test.sh runs cleanup.sql right before this file, so it can be applied again at any time.
 -- Each case says which behaviour it guards; "XML: no" = must not appear in the XML sitemap.
@@ -25,6 +25,8 @@ VALUES
     (9001, 1, @c + 2, @c + 3, 1, 'sw-test-registered', 'com_content',   'SW Test Registered', 'sw-test-registered', '', 1, 2, '{}', '{}', @now, @now, '*'),
     -- unpublished category: its public article must not be listed
     (9002, 1, @c + 4, @c + 5, 1, 'sw-test-unpublished','com_content',   'SW Test Unpublished','sw-test-unpublished','', 0, 1, '{}', '{}', @now, @now, '*'),
+    -- more articles than one news sitemap file may contain
+    (9003, 1, @c + 8, @c + 9, 1, 'sw-test-large',      'com_content',   'SW Test Large',      'sw-test-large',      '', 1, 1, '{}', '{}', @now, @now, '*'),
     (9010, 1, @c + 6, @c + 7, 1, 'sw-test-feeds',      'com_newsfeeds', 'SW Test Feeds',      'sw-test-feeds',      '', 1, 1, '{}', '{}', @now, @now, '*');
 
 -- ---------------------------------------------------------------------------------------------
@@ -63,6 +65,16 @@ VALUES
 INSERT INTO #__workflow_associations (item_id, stage_id, extension)
 SELECT id, @stage, 'com_content.article' FROM #__content WHERE id BETWEEN 9000 AND 9099;
 
+-- 1,005 recent articles: the news sitemap is split after 1,000 URLs (#157)
+INSERT INTO #__content
+    (id, title, alias, introtext, `fulltext`, state, catid, created, modified, publish_up, publish_down,
+     images, urls, attribs, metadesc, metadata, access, language, featured)
+SELECT 990000 + seq, CONCAT('SW Large ', seq), CONCAT('sw-large-', seq), '<p>x</p>', '', 1, 9003,
+       @now - INTERVAL 1 HOUR, @now, @now - INTERVAL 1 HOUR, NULL, '{}', '{}', '{}', '', '{}', 1, '*', 0
+FROM seq_0_to_1004;
+INSERT INTO #__workflow_associations (item_id, stage_id, extension)
+SELECT id, @stage, 'com_content.article' FROM #__content WHERE catid = 9003;
+
 -- ---------------------------------------------------------------------------------------------
 -- Newsfeeds
 -- ---------------------------------------------------------------------------------------------
@@ -81,7 +93,8 @@ VALUES
 -- ---------------------------------------------------------------------------------------------
 INSERT INTO #__menu_types (id, asset_id, menutype, title, description, client_id)
 VALUES (9000, 0, 'swtest', 'SW Test Menu', 'SchuWeb Sitemap integration test', 0),
-       (9001, 0, 'swtest-other', 'SW Test Other Menu', 'SchuWeb Sitemap integration test, not in a sitemap', 0);
+       (9001, 0, 'swtest-other', 'SW Test Other Menu', 'SchuWeb Sitemap integration test, not in a sitemap', 0),
+       (9002, 0, 'swtest-large', 'SW Test Large Menu', 'SchuWeb Sitemap integration test, sitemap 9002', 0);
 
 SET @m = (SELECT rgt FROM #__menu WHERE id = 1);
 UPDATE #__menu SET rgt = @m + 60 WHERE id = 1;
@@ -186,13 +199,19 @@ VALUES
     -- follows its parent
     (9028, 'swtest', 'SW Child Of Hidden', 'sw-child-of-hidden', 'sw-hidden/sw-child-of-hidden',
      '/sw-child-of-hidden.html', 'url', 1, 9027, 2, 0,
-     0, 1, '', '{"menu_show":1}', @m + 55, @m + 56, 0, '*', 0);
+     0, 1, '', '{"menu_show":1}', @m + 55, @m + 56, 0, '*', 0),
+
+    -- the only item of sitemap 9002 (#157)
+    (9029, 'swtest-large', 'SW Large', 'sw-large', 'sw-large',
+     'index.php?option=com_content&view=category&layout=blog&id=9003', 'component', 1, 1, 1, @com_content,
+     0, 1, '', '{}', @m + 58, @m + 59, 0, '*', 0);
 
 -- ---------------------------------------------------------------------------------------------
 -- Sitemaps with the same menu
 --   9000 'swtest':       default options (no duplicate removal) -> swtest.xml, swtest_images.xml, swtest_news.xml
 --   9001 'swtest-dedup': "remove duplicates" and "remove duplicate menu items" on -> swtest-dedup.xml,
 --                        hidden menu items in the HTML sitemap, not in the XML
+--   9002 'swtest-large': 1,005 articles -> swtest-large.xml, swtest-large_news.xml (index) and its two parts
 -- ---------------------------------------------------------------------------------------------
 INSERT INTO #__schuweb_sitemap
     (id, title, alias, introtext, attribs, selections, excluded_items, is_default, state, access, created)
@@ -204,7 +223,11 @@ VALUES
     (9001, 'SW Test Sitemap Dedup', 'swtest-dedup', '',
      '{"showintro":"1","show_menutitle":"1","classname":"","columns":"","remove_duplicate":"1","remove_duplicate_menu":"1","html_hidden_items":"1","xml_hidden_items":"0","include_link":"1","compress_xml":"0","xmlLastMod":"1","xmlInsertChangeFreq":"1","xmlInsertPriority":"1","news_publication_name":"SW Test"}',
      '{"swtest":{"enabled":"1","order":"1","priority":"0.5","changefreq":"weekly"}}',
-     '{"9014":["itemid9014"]}', 0, 1, 1, @now);
+     '{"9014":["itemid9014"]}', 0, 1, 1, @now),
+    (9002, 'SW Test Sitemap Large', 'swtest-large', '',
+     '{"showintro":"1","show_menutitle":"1","classname":"","columns":"","remove_duplicate":"0","remove_duplicate_menu":"0","include_link":"1","compress_xml":"1","xmlLastMod":"1","xmlInsertChangeFreq":"1","xmlInsertPriority":"1","news_publication_name":"SW Test"}',
+     '{"swtest-large":{"enabled":"1","order":"1","priority":"0.5","changefreq":"weekly"}}',
+     '', 0, 1, 1, @now);
 
 -- ---------------------------------------------------------------------------------------------
 -- Scheduler tasks writing the files of the sitemaps (run by dev/test.sh via webcron)
@@ -218,7 +241,10 @@ VALUES
      '{"sitemap":9000,"type":["sitemap","images","news"]}', 0, 0, 0, @now, 0, NULL),
     (9001, 0, 'SW Test Sitemap Dedup', 'schuweb.sitemap.update',
      '{"rule-type":"manual"}', '{"type":"manual","exp":""}', 1,
-     '{"sitemap":9001,"type":["sitemap"]}', 0, 0, 0, @now, 0, NULL);
+     '{"sitemap":9001,"type":["sitemap"]}', 0, 0, 0, @now, 0, NULL),
+    (9002, 0, 'SW Test Sitemap Large', 'schuweb.sitemap.update',
+     '{"rule-type":"manual"}', '{"type":"manual","exp":""}', 1,
+     '{"sitemap":9002,"type":["sitemap","news"]}', 0, 0, 0, @now, 0, NULL);
 
 -- ---------------------------------------------------------------------------------------------
 -- Temporary super user for the backend round of dev/test.sh (password is random per run)

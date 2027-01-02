@@ -1,0 +1,9 @@
+{BASE}/index.php/sw-large | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-large/sw-large-0 | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-large/sw-large-1 | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-large/sw-large-2 | changefreq=weekly | priority=0.5
+... 1006 lines
+{BASE}/index.php/sw-large/sw-large-1001 | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-large/sw-large-1002 | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-large/sw-large-1003 | changefreq=weekly | priority=0.5
+{BASE}/index.php/sw-large/sw-large-1004 | changefreq=weekly | priority=0.5
