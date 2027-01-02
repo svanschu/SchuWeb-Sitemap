@@ -186,7 +186,8 @@ run_test() {
     if grep -q '^OK' "$out"; then ok "dev/test.sh"; return; fi
     other="$(grep 'FAIL:' "$out" | grep -v 'differs from the expected output' || true)"
     if [[ $J -eq 4 && -z "$other" ]]; then
-        norm() { sed -E 's#(/component/[a-z_]+)/\?#\1?#' | sort; }
+        # J4 also adds the Itemid of the home page to links to the current page
+        norm() { sed -E 's#(/component/[a-z_]+)/\?#\1?#; /SW (Only|Index) Anchor|SW Alias Without Target/s#\?Itemid=[0-9]+##' | sort; }
         plus="$(grep -E '^    \+[^+]' "$out" | cut -c6- | norm)"
         minus="$(grep -E '^    -[^-]' "$out" | cut -c6- | norm)"
         if [[ "$plus" == "$minus" ]]; then ok "dev/test.sh (only the J4 router diffs component/x/?)"; return; fi
