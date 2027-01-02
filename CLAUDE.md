@@ -2,7 +2,7 @@
 
 Sitemap generator for Joomla (HTML sitemap view + static XML / news / image sitemaps).
 Released as one package (`pkg_schuweb_sitemap`) that must run on **Joomla 5 and 6** at the same time.
-5.3.3 is the last release for Joomla 4 (its `update.xml` block stays at 5.3.3).
+5.3.4 is the last release for Joomla 4 (its `update.xml` block stays at 5.3.4).
 
 ## Repository layout
 
@@ -17,7 +17,7 @@ src/
   plugins/schuweb_sitemap/{content,newsfeeds}   bundled sitemap plugins
   plugins/task/schuwebsitemap                   scheduler task: regenerates the XML files
 builder.xml      Phing build (creates package zip)
-update.xml       Joomla update server feed (one <update> per Joomla major: 6, 5; the last one for 4 is 5.3.3)
+update.xml       Joomla update server feed (one <update> per Joomla major: 6, 5; the last one for 4 is 5.3.4)
 changelog.xml    Joomla changelog feed (<fix>/<addition>/<change>/<remove>/<note>)
 dev/             container dev setup script, build.sh, qa.sh (static checks), test.sh (integration test),
                  install-test.sh (install + update test of a built zip), release-check.sh (all of them in one run)
@@ -147,7 +147,7 @@ attaches to the containerised Apache and the containers can't be stopped. Same s
   - `changelog.xml`: new `<changelog>` block at the top.
   - `update.xml`: bump version, infourl, download URL
     `https://github.com/svanschu/SchuWeb-Sitemap/releases/download/X.Y.Z/pkg_schuweb_sitemap_X.Y.Z_<YYYYMMDD>.zip`
-    and `<sha512>` of the built zip in the targetplatform blocks 6 and 5 (the one for 4 stays at 5.3.3).
+    and `<sha512>` of the built zip in the targetplatform blocks 6 and 5 (the one for 4 stays at 5.3.4).
 - Before release: install test + update test from previous version in `sitemap-install-test`, JED checker.
   Released zips are archived in `~/Dokumente/SchuWebExt/releases/schuweb_sitemap/`.
   `dev/install-test.sh <new zip> [<old zip>]` does the install and update test (needs the running install-test stack;

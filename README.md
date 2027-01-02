@@ -10,7 +10,7 @@ SchuWeb Sitemap is the great, simple and lightweight sitemap extension for Jooml
 [Project website](https://extensions.schultschik.com/products/schuweb-sitemap)
 
 ## Requirements
-Joomla 5 or 6, PHP 8.1 or newer. SchuWeb Sitemap 5.3.3 is the last version for Joomla 4.
+Joomla 5 or 6, PHP 8.1 or newer. SchuWeb Sitemap 5.3.4 is the last version for Joomla 4.
 
 ## Demo
 A small demo you can see at: [demo.schultschik.com](http://demo.schultschik.com/schuweb-sitemap)
