@@ -2,6 +2,20 @@
     <changelog>
         <element>com_schuweb_sitemap</element>
         <type>component</type>
+        <version>5.3.4</version>
+        <fix>
+            <item>fix menu links without a page of their own listed in the XML sitemap (security)</item>
+        </fix>
+        <addition></addition>
+        <change></change>
+        <remove></remove>
+        <note>
+            <item>write the XML sitemaps again after the update. If you use the scheduler webcron, create a new webcron key afterwards and change it in your cron job</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_schuweb_sitemap</element>
+        <type>component</type>
         <version>5.3.3</version>
         <fix>
             <item>fix URLs of language specific home pages in the XML sitemap (#154)</item>
