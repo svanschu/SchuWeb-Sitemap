@@ -84,7 +84,7 @@ VALUES (9000, 0, 'swtest', 'SW Test Menu', 'SchuWeb Sitemap integration test', 0
        (9001, 0, 'swtest-other', 'SW Test Other Menu', 'SchuWeb Sitemap integration test, not in a sitemap', 0);
 
 SET @m = (SELECT rgt FROM #__menu WHERE id = 1);
-UPDATE #__menu SET rgt = @m + 44 WHERE id = 1;
+UPDATE #__menu SET rgt = @m + 60 WHERE id = 1;
 
 INSERT INTO #__menu
     (id, menutype, title, alias, path, link, type, published, parent_id, level, component_id,
@@ -177,12 +177,22 @@ VALUES
     (9020, 'swtest-other', 'SW Sitemap Menu Item', 'sw-sitemap-menu-item', 'sw-sitemap-menu-item',
      'index.php?option=com_schuweb_sitemap&view=sitemap&id=9001', 'component', 1, 1, 1,
      (SELECT extension_id FROM #__extensions WHERE type = 'component' AND element = 'com_schuweb_sitemap'),
-     0, 1, '', '{"show_page_heading":"1","page_heading":"SW Own Heading"}', @m + 40, @m + 41, 0, '*', 0);
+     0, 1, '', '{"show_page_heading":"1","page_heading":"SW Own Heading"}', @m + 40, @m + 41, 0, '*', 0),
+
+    -- hidden in the menu: 9000 (default options) lists it in the XML only, 9001 in the HTML only (#156)
+    (9027, 'swtest', 'SW Hidden', 'sw-hidden', 'sw-hidden',
+     '/sw-hidden.html', 'url', 1, 1, 1, 0,
+     0, 1, '', '{"menu_show":0}', @m + 54, @m + 57, 0, '*', 0),
+    -- follows its parent
+    (9028, 'swtest', 'SW Child Of Hidden', 'sw-child-of-hidden', 'sw-hidden/sw-child-of-hidden',
+     '/sw-child-of-hidden.html', 'url', 1, 9027, 2, 0,
+     0, 1, '', '{"menu_show":1}', @m + 55, @m + 56, 0, '*', 0);
 
 -- ---------------------------------------------------------------------------------------------
 -- Sitemaps with the same menu
 --   9000 'swtest':       default options (no duplicate removal) -> swtest.xml, swtest_images.xml, swtest_news.xml
---   9001 'swtest-dedup': "remove duplicates" and "remove duplicate menu items" on -> swtest-dedup.xml
+--   9001 'swtest-dedup': "remove duplicates" and "remove duplicate menu items" on -> swtest-dedup.xml,
+--                        hidden menu items in the HTML sitemap, not in the XML
 -- ---------------------------------------------------------------------------------------------
 INSERT INTO #__schuweb_sitemap
     (id, title, alias, introtext, attribs, selections, excluded_items, is_default, state, access, created)
@@ -192,7 +202,7 @@ VALUES
      '{"swtest":{"enabled":"1","order":"1","priority":"0.5","changefreq":"weekly"}}',
      '{"9014":["itemid9014"]}', 0, 1, 1, @now),
     (9001, 'SW Test Sitemap Dedup', 'swtest-dedup', '',
-     '{"showintro":"1","show_menutitle":"1","classname":"","columns":"","remove_duplicate":"1","remove_duplicate_menu":"1","include_link":"1","compress_xml":"0","xmlLastMod":"1","xmlInsertChangeFreq":"1","xmlInsertPriority":"1","news_publication_name":"SW Test"}',
+     '{"showintro":"1","show_menutitle":"1","classname":"","columns":"","remove_duplicate":"1","remove_duplicate_menu":"1","html_hidden_items":"1","xml_hidden_items":"0","include_link":"1","compress_xml":"0","xmlLastMod":"1","xmlInsertChangeFreq":"1","xmlInsertPriority":"1","news_publication_name":"SW Test"}',
      '{"swtest":{"enabled":"1","order":"1","priority":"0.5","changefreq":"weekly"}}',
      '{"9014":["itemid9014"]}', 0, 1, 1, @now);
 

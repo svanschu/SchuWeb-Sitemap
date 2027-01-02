@@ -642,6 +642,11 @@ class SitemapModel extends ItemModel
 
         $selections = $item->selections;
 
+        // Menu items with "Display in Menu = No": left out of the HTML sitemap, listed in the XML files by default
+        $showHidden = $this->isXmlsitemap()
+            ? (bool) $item->params->get('xml_hidden_items', 1)
+            : (bool) $item->params->get('html_hidden_items', 0);
+
         /** @var DatabaseDriver $db */
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
@@ -708,6 +713,12 @@ class SitemapModel extends ItemModel
 
                 $params    = new Registry($item->params);
                 $item->uid = 'itemid' . $item->id;
+
+                if (!$showHidden && (int) $params->get('menu_show', 1) === 0) {
+                    // Like the Joomla menu module: its child items are left out, too
+                    unset($tmpList[$item->id]);
+                    continue;
+                }
 
                 if (preg_match('#^/?index.php.*option=(com_[^&]+)#', $item->link, $matches)) {
                     $item->option    = $matches[1];

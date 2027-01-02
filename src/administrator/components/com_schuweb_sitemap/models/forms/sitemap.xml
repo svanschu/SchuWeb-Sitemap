@@ -192,6 +192,18 @@
             </field>
 
             <field
+                name="html_hidden_items"
+                type="radio"
+                class="btn-group btn-group-yesno"
+                label="SCHUWEB_SITEMAP_HTML_HIDDEN_ITEMS"
+                description="SCHUWEB_SITEMAP_HTML_HIDDEN_ITEMS_DESC"
+                labelclass="control-label"
+                default="0">
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+            </field>
+
+            <field
                 name="include_link"
                 type="radio"
                 class="btn-group btn-group-yesno"
@@ -207,6 +219,17 @@
         </fieldset>
 
         <fieldset name="xmlOptions" label="SCHUWEB_SITEMAP_FIELDSET_XML_OPTIONS">
+            <field
+                name="xml_hidden_items"
+                type="radio"
+                class="btn-group btn-group-yesno"
+                label="SCHUWEB_SITEMAP_XML_HIDDEN_ITEMS"
+                description="SCHUWEB_SITEMAP_XML_HIDDEN_ITEMS_DESC"
+                labelclass="control-label"
+                default="1">
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+            </field>
             <field
                 name="compress_xml"
                 type="radio"
